@@ -1,5 +1,6 @@
 import { NativeTabs } from "expo-router/native-tabs"
 import { useT } from "@/i18n"
+import { IOS } from "@/lib/layout"
 import { colors } from "@/theme"
 
 /**
@@ -15,8 +16,8 @@ export default function TabsLayout() {
       backgroundColor={colors.bg}
       iconColor={{ default: colors.faint, selected: colors.text }}
       labelStyle={{
-        default: { color: colors.faint, fontSize: 11 },
-        selected: { color: colors.text, fontSize: 11 },
+        default: { color: colors.faint, fontSize: IOS ? undefined : 11 },
+        selected: { color: colors.text, fontSize: IOS ? undefined : 11 },
       }}
       indicatorColor="#1A1B20"
       rippleColor="#1A1B20"

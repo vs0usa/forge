@@ -43,7 +43,12 @@ const theme = {
 // iOS 26: transparent native header → Liquid Glass buttons + scroll-edge effect, content scrolls underneath
 // (scroll views use `scrollInsets`). Android: flat black Material header.
 const headerOptions = IOS
-  ? { headerTransparent: true, headerTintColor: colors.text, headerShadowVisible: false }
+  ? {
+      headerTransparent: true,
+      headerTintColor: colors.text,
+      headerShadowVisible: false,
+      headerBackButtonDisplayMode: "minimal" as const,
+    }
   : {
       headerStyle: { backgroundColor: colors.bg },
       headerTintColor: colors.text,
@@ -245,6 +250,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           ...headerOptions,
+          headerBackTitle: t.common.back,
           headerTitleStyle: { fontWeight: "700", fontSize: 17 },
           contentStyle: { backgroundColor: colors.bg },
           animation: "slide_from_right",

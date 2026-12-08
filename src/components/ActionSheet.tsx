@@ -37,7 +37,7 @@ export function ActionSheet({
       onDismiss={onClose}
       containerColor={Platform.OS === "android" ? colors.card : undefined}
       scrimColor="rgba(0,0,0,0.6)"
-      contentPadding={0}
+      contentPadding={Platform.OS === "android" ? 0 : { top: spacing.lg }}
     >
       {/* RNHostView makes the React Native rows touchable inside the native sheet window */}
       <RNHostView matchContents={{ vertical: true }}>
