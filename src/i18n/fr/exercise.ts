@@ -1,0 +1,25 @@
+import type { Messages } from "../core"
+
+export const exercise: Messages["exercise"] = {
+  notFound: "Exercice introuvable.",
+  addFavorite: "Ajouter aux favoris",
+  removeFavorite: "Retirer des favoris",
+  play: "Lecture",
+  pause: "Pause",
+  muscles: "Muscles",
+  primaryHint: "En blanc : muscles principaux",
+  myStats: "Mes perfs",
+  bestWeight: "Record charge",
+  bestReps: "Record reps",
+  bestDuration: "Record durée",
+  lastTime: (date) => `Dernière fois · ${date}`,
+  instructions: "Exécution",
+  addToWorkout: "Ajouter à un workout",
+  addTo: "Ajouter à…",
+  untitledWorkout: "Sans nom",
+  addedTitle: "Ajouté ✓",
+  addedMessage: (name, workout) => `${name} → ${workout}`,
+  deleteCustom: "Supprimer cet exercice perso",
+  deleteTitle: "Supprimer ?",
+  deleteMessage: "Il restera dans l’historique mais disparaîtra de la librairie.",
+}

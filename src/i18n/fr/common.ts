@@ -1,0 +1,28 @@
+import type { Messages } from "../core"
+
+export const common: Messages["common"] = {
+  cancel: "Annuler",
+  delete: "Supprimer",
+  save: "Enregistrer",
+  ok: "OK",
+  done: "Terminé",
+  edit: "Modifier",
+  add: "Ajouter",
+  remove: "Retirer",
+  close: "Fermer",
+  back: "Retour",
+  next: "Suivant",
+  previous: "Précédent",
+  start: "Démarrer",
+  yes: "Oui",
+  no: "Non",
+  none: "Aucun",
+  empty: "—",
+  kg: "kg",
+  lb: "lb",
+  seconds: "s",
+  minutes: "min",
+  reps: "reps",
+  decrease: "Moins",
+  increase: "Plus",
+}

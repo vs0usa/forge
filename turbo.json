@@ -1,0 +1,22 @@
+{
+  "$schema": "https://turborepo.org/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "lint": {
+      "inputs": ["$TURBO_DEFAULT$", "!android/**", "!ios/**", "!bench/**"]
+    },
+    "format": {
+      "inputs": ["$TURBO_DEFAULT$", "!android/**", "!ios/**", "!bench/**"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_DEFAULT$", "!android/**", "!ios/**", "!bench/**"]
+    },
+    "test:unit": {
+      "inputs": ["$TURBO_DEFAULT$", "!android/**", "!ios/**", "!bench/**"]
+    },
+    "knip": {
+      "inputs": ["$TURBO_DEFAULT$", "!android/**", "!ios/**", "!bench/**"]
+    }
+  },
+  "globalPassThroughEnv": ["CI", "npm_lifecycle_event"]
+}

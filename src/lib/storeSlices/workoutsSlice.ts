@@ -1,0 +1,124 @@
+import { getLocales } from "expo-localization"
+import { messagesFor, resolveLocale } from "@/i18n/core"
+import { workoutColors } from "@/theme"
+import type { Workout, WorkoutExercise } from "../types"
+import type { GetStore, SetStore, WorkoutActions } from "./types"
+import { uid } from "../format"
+import { itemAt } from "../guards"
+import { buildSeed } from "../seed"
+import { makeWorkoutExercise } from "./factories"
+
+function cloneWorkoutExercise(e: WorkoutExercise): WorkoutExercise {
+  return { ...e, uid: uid(), sets: e.sets.map((x) => ({ ...x })) }
+}
+
+function moveExercise(w: Workout, exUid: string, dir: -1 | 1): Workout {
+  const i = w.exercises.findIndex((e) => e.uid === exUid)
+  const j = i + dir
+
+  if (i < 0 || j < 0 || j >= w.exercises.length) {
+    return w
+  }
+
+  const list = [...w.exercises]
+
+  ;[list[i], list[j]] = [list[j], list[i]]
+
+  return { ...w, exercises: list }
+}
+
+export function createWorkoutsSlice(set: SetStore, get: GetStore): WorkoutActions {
+  const mapWorkout = (id: string, fn: (w: Workout) => Workout) => {
+    set((s) => ({
+      workouts: s.workouts.map((w) => (w.id === id ? { ...fn(w), updatedAt: Date.now() } : w)),
+    }))
+  }
+
+  return {
+    seed: () => {
+      if (get().seeded) {
+        return
+      }
+
+      const { defaultRest, language } = get().settings
+      const t = messagesFor(resolveLocale(language, itemAt(getLocales(), 0)?.languageCode))
+
+      set({ ...buildSeed(defaultRest, t.seed), seeded: true })
+    },
+
+    createWorkout: () => {
+      const id = uid()
+      const now = Date.now()
+      const color = workoutColors[get().workouts.length % workoutColors.length]
+
+      set((s) => ({
+        workouts: [
+          ...s.workouts,
+          { id, name: "", color, exercises: [], createdAt: now, updatedAt: now },
+        ],
+      }))
+
+      return id
+    },
+    updateWorkout: (id, patch) => {
+      mapWorkout(id, (w) => ({ ...w, ...patch }))
+    },
+    deleteWorkout: (id) => {
+      set((s) => ({
+        workouts: s.workouts.filter((w) => w.id !== id),
+        schedule: Object.fromEntries(
+          Object.entries(s.schedule).map(([d, w]) => [d, w === id ? null : w]),
+        ),
+      }))
+    },
+    duplicateWorkout: (id) => {
+      const w = get().workouts.find((x) => x.id === id)
+
+      if (!w) {
+        return null
+      }
+
+      const copy: Workout = {
+        ...w,
+        id: uid(),
+        name: `${w.name} (copie)`,
+        exercises: w.exercises.map(cloneWorkoutExercise),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      }
+
+      set((s) => ({ workouts: [...s.workouts, copy] }))
+
+      return copy.id
+    },
+    addExercisesToWorkout: (workoutId, ids) => {
+      const { customExercises, settings } = get()
+
+      mapWorkout(workoutId, (w) => ({
+        ...w,
+        exercises: [
+          ...w.exercises,
+          ...ids.map((id) => makeWorkoutExercise(id, customExercises, settings.defaultRest)),
+        ],
+      }))
+    },
+    updateWorkoutExercise: (workoutId, exUid, patch) => {
+      mapWorkout(workoutId, (w) => ({
+        ...w,
+        exercises: w.exercises.map((e) => (e.uid === exUid ? { ...e, ...patch } : e)),
+      }))
+    },
+    removeWorkoutExercise: (workoutId, exUid) => {
+      mapWorkout(workoutId, (w) => ({
+        ...w,
+        exercises: w.exercises.filter((e) => e.uid !== exUid),
+      }))
+    },
+    moveWorkoutExercise: (workoutId, exUid, dir) => {
+      mapWorkout(workoutId, (w) => moveExercise(w, exUid, dir))
+    },
+    setScheduleDay: (day, workoutId) => {
+      set((s) => ({ schedule: { ...s.schedule, [String(day)]: workoutId } }))
+    },
+  }
+}

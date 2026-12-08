@@ -1,0 +1,31 @@
+# Single-package repo: this file only holds pnpm settings.
+
+# React Native compiles C++ out of node_modules: on Windows, pnpm's deep virtual-store paths
+# overflow the CMake/Ninja path limit, so packages are laid out flat like npm.
+nodeLinker: hoisted
+
+allowBuilds:
+  esbuild: false
+  unrs-resolver: true
+
+minimumReleaseAge: 10080 # 7 days
+
+# Dev-time toolchain tracked at latest: none of it ships in the app.
+minimumReleaseAgeExclude:
+  - oxlint
+  - "@oxlint/*"
+  - oxfmt
+  - "@oxfmt/*"
+  - tsrs
+  - "@tsrs/*"
+  # Expo SDK packages: versions are pinned by `expo install` to the SDK release, which is younger than the cutoff.
+  - expo
+  - "expo-*"
+  - "@expo/*"
+  - babel-preset-expo
+  - noxcturnal # Expo's transform runtime (github.com/expo/noxcturnal), used by @expo/metro-config
+  - "@noxcturnal/*"
+
+permissions:
+  expo-sqlite:
+    skills: false

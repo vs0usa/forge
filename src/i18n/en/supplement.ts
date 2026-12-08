@@ -1,0 +1,30 @@
+export const supplement = {
+  newTitle: "New reminder",
+  nameRequired: "Give the reminder a name",
+  daysRequiredTitle: "Pick at least one day",
+  daysRequiredText: "Otherwise the reminder will never go off.",
+  namePlaceholder: "Name (e.g. Whey)",
+  dosePlaceholder: "Dose (e.g. 30 g, 1 scoop)",
+  enabled: "Notification on",
+  takenHint:
+    "The notification has a “Taken ✓” button that checks off the supplement for the day on the home screen.",
+  deleteTitle: "Delete this reminder?",
+  /** Quick-fill chips for a new reminder: name + usual dose. */
+  presets: [
+    { name: "Whey", dose: "30 g" },
+    { name: "Creatine", dose: "5 g" },
+    { name: "Omega-3", dose: "2 capsules" },
+    { name: "Vitamin D", dose: "1 drop" },
+    { name: "Magnesium", dose: "300 mg" },
+    { name: "Water", dose: "500 ml" },
+  ],
+  times: "Times",
+  removeTime: "Remove this time",
+  addTime: "+ Time",
+  days: "Days",
+  allDays: "All",
+  weekdays: "Weekdays",
+  trainingDays: "Training days",
+  color: "Color",
+  colorLabel: (color: string) => `Color ${color}`,
+}
