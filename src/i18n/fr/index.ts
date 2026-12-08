@@ -9,7 +9,7 @@ import { history } from "./history"
 import { language } from "./language"
 import { library } from "./library"
 import { notifications } from "./notifications"
-import { seed } from "./seed"
+import { onboarding } from "./onboarding"
 import { session } from "./session"
 import { settings } from "./settings"
 import { summary } from "./summary"
@@ -24,7 +24,7 @@ export const fr: Messages = {
   tabs,
   language,
   catalog,
-  seed,
+  onboarding,
   session,
   today,
   summary,

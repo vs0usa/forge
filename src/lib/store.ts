@@ -26,7 +26,7 @@ export const useStore = create<Store>()(
     }),
     {
       name: "forge-state",
-      version: 2,
+      version: 3,
       // synchronous read: hydrated before the first render; writes are coalesced
       storage: createKvStorage(),
       migrate: migrateState,

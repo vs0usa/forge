@@ -21,8 +21,9 @@ export const editor: Messages["editor"] = {
   addSet: "Ajouter une série",
   notePlaceholder: "Note : tempo, prise, réglage machine…",
   deletedExercise: "Exercice supprimé",
+  reorder: "Réorganiser",
+  reorderHint: "Maintiens un exercice, puis fais-le glisser à sa nouvelle place.",
   moveUp: "Monter",
   moveDown: "Descendre",
-  removeTitle: "Retirer cet exercice ?",
   removeSet: (n) => `Supprimer la série ${n}`,
 }

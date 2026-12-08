@@ -4,6 +4,10 @@ A personal workout app (Expo SDK 58 / React Native): today's workout on launch, 
 a weekly schedule, a library of 880 animated exercises, guided sessions with a rest timer, history
 and supplement reminders (whey, creatine…). English and French.
 
+The first launch (and Settings → Reset everything) opens a short setup: language, unit and rest,
+then a program (build your own workout, start from a template, or nothing), training days and
+reminders. Nothing is created without the user choosing it.
+
 ## Run in development (emulator)
 
 ```powershell
@@ -26,10 +30,13 @@ language of Android 13+ / iOS settings); Settings → Language overrides it.
 - Components use `useT()` / `useLocale()`; code outside React uses `getT()` / `currentLocale()`.
 - Dates and numbers: `src/lib/format.ts` (`longDate`, `shortDate`, `formatNumber`… take a locale).
 - `react/jsx-no-literals` forbids text written directly in JSX.
-- Exercise names and instructions come from free-exercise-db and stay in English; muscle,
-  equipment and category labels are translated, and search matches them in both languages.
-- Adding a language: add it to `LOCALES` in `src/i18n/core.ts`, create `src/i18n/<code>/`, and add
-  it to `supportedLocales` of the `expo-localization` plugin in `app.json`.
+- Exercise names: free-exercise-db is English; `src/data/exercise-names.fr.json` gives every one
+  its French gym name (`exerciseLabel(ex, locale)`). The library is sorted by name in the current
+  language, and search matches the names and the muscle / equipment / category labels in every
+  language. Instructions stay in English. A custom exercise keeps the name the user typed.
+- Adding a language: add it to `LOCALES` in `src/i18n/core.ts`, create `src/i18n/<code>/`, add an
+  `exercise-names.<code>.json` to `NAMES` in `src/lib/exercises.ts`, and add the language to
+  `supportedLocales` of the `expo-localization` plugin in `app.json`.
 
 ## Tooling
 

@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons"
 import { useRouter } from "expo-router"
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native"
 import type { ActiveSession, Exercise } from "@/lib/types"
-import { useT } from "@/i18n"
+import { useLocale, useT } from "@/i18n"
 import { exerciseName } from "@/lib/sessionEngine"
 import { useStore } from "@/lib/store"
 import { colors, fonts } from "@/theme"
@@ -10,6 +10,7 @@ import { colors, fonts } from "@/theme"
 /** Horizontal strip of the session's exercises (done ones filled) and a "+" to add more. */
 export function ExerciseStrip({ active, custom }: { active: ActiveSession; custom: Exercise[] }) {
   const t = useT()
+  const locale = useLocale()
   const router = useRouter()
   const patchActive = useStore((s) => s.patchActive)
 
@@ -30,7 +31,7 @@ export function ExerciseStrip({ active, custom }: { active: ActiveSession; custo
             onPress={() => {
               patchActive({ currentIndex: i })
             }}
-            accessibilityLabel={exerciseName(e, custom, t)}
+            accessibilityLabel={exerciseName(e, custom, locale)}
             style={[
               styles.stripItem,
               on && { borderColor: colors.text },

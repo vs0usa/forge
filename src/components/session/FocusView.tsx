@@ -4,7 +4,7 @@ import type { ActiveSession } from "@/lib/types"
 import { Glass, GlassGroup, useGlass } from "@/components/native/Glass"
 import { ProgressRing } from "@/components/ProgressRing"
 import { Row, T } from "@/components/ui"
-import { useT } from "@/i18n"
+import { useLocale, useT } from "@/i18n"
 import { mmss } from "@/lib/format"
 import { adjustRest, completeSet, exerciseName, stopRest, stopTimedSet } from "@/lib/sessionEngine"
 import { nextPending } from "@/lib/sessionLogic"
@@ -156,6 +156,7 @@ export function FocusView({
   bottomInset: number
 }) {
   const t = useT()
+  const locale = useLocale()
   const custom = useStore((s) => s.customExercises)
   const timed = active.timedSet
   const timedEx = timed ? active.exercises.find((e) => e.uid === timed.exUid) : undefined
@@ -192,7 +193,7 @@ export function FocusView({
             style={{ marginTop: spacing.xl, paddingHorizontal: 22, alignItems: "center" }}
           >
             <T v="h3" style={{ textAlign: "center" }} numberOfLines={2}>
-              {t.session.exerciseSet(exerciseName(timedEx, custom, t), timed.setIndex + 1)}
+              {t.session.exerciseSet(exerciseName(timedEx, custom, locale), timed.setIndex + 1)}
             </T>
             <T v="small" style={{ marginTop: 4 }}>
               {t.session.showSets}
@@ -212,7 +213,7 @@ export function FocusView({
           <Row style={{ marginTop: 4, gap: spacing.md }}>
             <View style={{ flex: 1 }}>
               <T v="h2" numberOfLines={1}>
-                {nextEx ? exerciseName(nextEx, custom, t) : t.session.allSetsDone}
+                {nextEx ? exerciseName(nextEx, custom, locale) : t.session.allSetsDone}
               </T>
               {nextEx && next ? (
                 <Text style={styles.nextSet}>

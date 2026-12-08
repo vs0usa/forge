@@ -10,7 +10,8 @@ import type {
 } from "../types"
 
 export type State = {
-  seeded: boolean
+  /** False until the first-launch setup is done (or after a reset). */
+  onboarded: boolean
   workouts: Workout[]
   /** Keys '0'..'6' (JS weekday, 0 = Sunday) -> workout id. */
   schedule: Record<string, string | null>
@@ -25,7 +26,12 @@ export type State = {
 }
 
 export type WorkoutActions = {
-  seed: () => void
+  /** Ends the first-launch setup: adds the chosen workouts and supplements, plans the week. */
+  finishOnboarding: (setup: {
+    workouts: Workout[]
+    trainingDays: number[]
+    supplements: Supplement[]
+  }) => void
   createWorkout: () => string
   updateWorkout: (id: string, patch: Partial<Omit<Workout, "id">>) => void
   deleteWorkout: (id: string) => void
@@ -33,7 +39,8 @@ export type WorkoutActions = {
   addExercisesToWorkout: (workoutId: string, exerciseIds: string[]) => void
   updateWorkoutExercise: (workoutId: string, exUid: string, patch: Partial<WorkoutExercise>) => void
   removeWorkoutExercise: (workoutId: string, exUid: string) => void
-  moveWorkoutExercise: (workoutId: string, exUid: string, dir: -1 | 1) => void
+  /** Puts the workout's exercises in the order of `exUids` (unknown uids are ignored, missing ones keep their place at the end). */
+  reorderWorkoutExercises: (workoutId: string, exUids: string[]) => void
   setScheduleDay: (day: number, workoutId: string | null) => void
 }
 
@@ -76,7 +83,7 @@ export type SetStore = (partial: Partial<Store> | ((s: Store) => Partial<Store>)
 export type GetStore = () => Store
 
 export const initialState: State = {
-  seeded: false,
+  onboarded: false,
   workouts: [],
   schedule: {},
   sessions: [],

@@ -34,9 +34,26 @@ function migrateTimedSetToV2(persisted: unknown): void {
     : null
 }
 
+/**
+ * v3 replaced the example program created on first launch (`seeded`) with the onboarding (`onboarded`).
+ * An install that already had its program keeps it and skips the onboarding. Mutates `persisted`.
+ */
+function migrateSeededToV3(persisted: unknown): void {
+  if (!isRecord(persisted)) {
+    return
+  }
+
+  persisted.onboarded = persisted.seeded === true
+  delete persisted.seeded
+}
+
 export function migrateState(persisted: unknown, version: number): unknown {
   if (version < 2) {
     migrateTimedSetToV2(persisted)
+  }
+
+  if (version < 3) {
+    migrateSeededToV3(persisted)
   }
 
   return persisted

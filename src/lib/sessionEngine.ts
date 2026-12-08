@@ -9,10 +9,10 @@
  */
 import { useEffect } from "react"
 import { AppState } from "react-native"
-import type { Messages } from "@/i18n/core"
-import { getT } from "@/i18n"
+import { currentLocale, getT } from "@/i18n"
+import { messagesFor, type Locale } from "@/i18n/core"
 import type { Exercise, SessionExercise, SetLog } from "./types"
-import { findExercise } from "./exercises"
+import { exerciseLabel, findExercise } from "./exercises"
 import { countdownTick, tap, timerDone } from "./feedback"
 import { isNonEmpty, isNonZero, itemAt, nonZero } from "./guards"
 import { cancelNotification, cancelTimerNotifications, scheduleTimerEnd } from "./notifications"
@@ -21,17 +21,21 @@ import { useStore } from "./store"
 
 const get = () => useStore.getState()
 
-/** Display name of a session exercise. Components pass `t` (from `useT()`); elsewhere it defaults to the current language. */
+/** Display name of a session exercise. Components pass `locale` (from `useLocale()`); elsewhere it defaults to the current language. */
 export function exerciseName(
   e: Pick<SessionExercise, "exerciseId" | "name"> | undefined,
   custom: Exercise[],
-  t: Messages = getT(),
+  locale: Locale = currentLocale(),
 ): string {
+  const t = messagesFor(locale)
+
   if (!e) {
     return t.session.exercise
   }
 
-  return findExercise(e.exerciseId, custom)?.name ?? e.name ?? t.session.deletedExercise
+  const ex = findExercise(e.exerciseId, custom)
+
+  return ex ? exerciseLabel(ex, locale) : (e.name ?? t.session.deletedExercise)
 }
 
 // ---- events ---------------------------------------------------------------
@@ -117,7 +121,7 @@ export async function startRest(seconds: number, total?: number) {
   const next = nextPending(a)
   const body = next
     ? t.session.restOverNext(
-        exerciseName(a.exercises[next.exIndex], get().customExercises, t),
+        exerciseName(a.exercises[next.exIndex], get().customExercises),
         next.setIndex + 1,
       )
     : t.session.restOverLast
@@ -246,7 +250,7 @@ export async function startTimedSet(exIndex: number, setIndex: number, seconds: 
     seconds,
     "timed",
     t.session.timedSetTitle,
-    t.session.timedSetBody(exerciseName(ex, get().customExercises, t), setIndex + 1, seconds),
+    t.session.timedSetBody(exerciseName(ex, get().customExercises), setIndex + 1, seconds),
   )
   const cur = get().active?.timedSet
 

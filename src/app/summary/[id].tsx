@@ -70,6 +70,7 @@ function ExerciseDetail({
   isRecord: boolean
 }) {
   const t = useT()
+  const locale = useLocale()
 
   return (
     <View style={styles.exercise}>
@@ -81,7 +82,7 @@ function ExerciseDetail({
           style={{ borderRadius: radius.sm }}
         />
         <T style={{ flex: 1, fontWeight: "600" }} numberOfLines={2}>
-          {exerciseName(e, custom, t)}
+          {exerciseName(e, custom, locale)}
           {isRecord ? <T style={{ color: colors.warning }}>{t.summary.prBadge}</T> : null}
         </T>
       </Row>

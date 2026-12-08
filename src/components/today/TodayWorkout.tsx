@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native"
 import type { Messages } from "@/i18n/core"
 import type { Exercise, SetTarget, Workout, WorkoutExercise } from "@/lib/types"
 import { Button, Row, T } from "@/components/ui"
-import { useT } from "@/i18n"
+import { useLocale, useT } from "@/i18n"
 import { exerciseName } from "@/lib/sessionEngine"
 import { estimateWorkoutMinutes } from "@/lib/store"
 import { colors, fonts, spacing } from "@/theme"
@@ -56,6 +56,7 @@ export function TodayWorkout({
   onStart: (workoutId: string) => void
 }) {
   const t = useT()
+  const locale = useLocale()
   const router = useRouter()
   const totalSets = workout.exercises.reduce((a, e) => a + e.sets.length, 0)
 
@@ -105,7 +106,7 @@ export function TodayWorkout({
           >
             <T style={styles.itemNum}>{String(i + 1).padStart(2, "0")}</T>
             <T style={{ flex: 1 }} numberOfLines={1}>
-              {exerciseName(e, custom, t)}
+              {exerciseName(e, custom, locale)}
             </T>
             <T style={todayStyles.itemTarget}>{targetLabel(e, t)}</T>
           </Pressable>

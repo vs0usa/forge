@@ -5,7 +5,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import type { ActiveSession, Exercise, SessionExercise } from "@/lib/types"
 import { ExerciseAnimation } from "@/components/ExerciseAnimation"
 import { Button, Empty, Row, T } from "@/components/ui"
-import { useT } from "@/i18n"
+import { useLocale, useT } from "@/i18n"
 import { findExercise, label } from "@/lib/exercises"
 import { restLabel } from "@/lib/format"
 import { exerciseName } from "@/lib/sessionEngine"
@@ -39,6 +39,7 @@ function ExerciseDetail({
   bottomInset: number
 }) {
   const t = useT()
+  const locale = useLocale()
   const router = useRouter()
   const sessions = useStore((s) => s.sessions)
   const exercise = findExercise(current.exerciseId, custom)
@@ -46,7 +47,7 @@ function ExerciseDetail({
   const next = nextPending(active)
   const timed = active.timedSet
   const timerRunning = Boolean(timed) || Boolean(active.restEndsAt)
-  const name = exerciseName(current, custom, t)
+  const name = exerciseName(current, custom, locale)
   // Trailing space: separates the name from the info icon.
   const title = `${name} `
 

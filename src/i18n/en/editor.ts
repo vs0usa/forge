@@ -22,8 +22,10 @@ export const editor = {
   addSet: "Add set",
   notePlaceholder: "Note: tempo, grip, machine setup…",
   deletedExercise: "Deleted exercise",
+  reorder: "Reorder",
+  reorderHint: "Hold an exercise, then drag it to its new place.",
+  /** Screen reader actions of the reorder rows. */
   moveUp: "Move up",
   moveDown: "Move down",
-  removeTitle: "Remove this exercise?",
   removeSet: (n: number) => `Delete set ${n}`,
 }

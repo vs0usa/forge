@@ -1,5 +1,6 @@
+import frNames from "@/data/exercise-names.fr.json"
 import raw from "@/data/exercises.json"
-import { LOCALES, messagesFor } from "@/i18n/core"
+import { LOCALES, messagesFor, type Locale } from "@/i18n/core"
 import type { Exercise } from "./types"
 import { isNonEmpty } from "./guards"
 
@@ -34,6 +35,33 @@ export const LIBRARY: Exercise[] = (raw as RawExercise[]).map((e) => ({
 }))
 
 const BY_ID = new Map(LIBRARY.map((e) => [e.id, e]))
+/** Library names per language (the library itself is English). Custom exercises keep the name the user typed. */
+const NAMES: Record<Locale, Readonly<Partial<Record<string, string>>>> = { en: {}, fr: frNames }
+
+/** Name of an exercise in `locale`. */
+export function exerciseLabel(
+  ex: Pick<Exercise, "id" | "name" | "custom">,
+  locale: Locale,
+): string {
+  return ex.custom === true ? ex.name : (NAMES[locale][ex.id] ?? ex.name)
+}
+
+const sortedLibraries = new Map<Locale, Exercise[]>()
+
+/** The library sorted by name in `locale` (computed once per language). */
+export function libraryFor(locale: Locale): Exercise[] {
+  let list = sortedLibraries.get(locale)
+
+  if (!list) {
+    const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true })
+
+    list = [...LIBRARY]
+    list.sort((a, b) => collator.compare(exerciseLabel(a, locale), exerciseLabel(b, locale)))
+    sortedLibraries.set(locale, list)
+  }
+
+  return list
+}
 
 export function findExercise(id: string, custom: Exercise[] = []): Exercise | undefined {
   return BY_ID.get(id) ?? custom.find((c) => c.id === id)
@@ -138,7 +166,7 @@ function haystack(e: Exercise): string {
 
   if (h === undefined) {
     h = fold(
-      `${e.name} ${e.primary.map((m) => labels("muscles", m)).join(" ")} ${labels("equipment", e.equipment)} ${labels("categories", e.category)}`,
+      `${LOCALES.map((l) => exerciseLabel(e, l)).join(" ")} ${e.primary.map((m) => labels("muscles", m)).join(" ")} ${labels("equipment", e.equipment)} ${labels("categories", e.category)}`,
     )
     haystacks.set(e, h)
   }

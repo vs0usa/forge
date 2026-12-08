@@ -52,7 +52,8 @@ export const settings: Messages["settings"] = {
     clear: "Effacer",
     resetAll: "Tout réinitialiser",
     resetAllTitle: "Tout réinitialiser ?",
-    resetAllText: "Workouts, planning, historique et rappels reviennent à l'état d'origine.",
+    resetAllText:
+      "Séances, planning, historique et rappels sont supprimés, et la configuration recommence.",
     reset: "Réinitialiser",
   },
 }

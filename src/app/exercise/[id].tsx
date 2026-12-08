@@ -10,8 +10,8 @@ import {
   Tag,
 } from "@/components/exercise/ExerciseSections"
 import { Button, IconButton, Row, T } from "@/components/ui"
-import { useT } from "@/i18n"
-import { label } from "@/lib/exercises"
+import { useLocale, useT } from "@/i18n"
+import { exerciseLabel, label } from "@/lib/exercises"
 import { tap } from "@/lib/feedback"
 import { IOS, scrollInsets } from "@/lib/layout"
 import { exerciseHistory, useExercise, useStore } from "@/lib/store"
@@ -46,10 +46,18 @@ function DeleteCustomButton({ exerciseId }: { exerciseId: string }) {
   )
 }
 
+const notFoundStyle = {
+  flex: 1,
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: colors.bg,
+} as const
+
 export default function ExerciseDetail() {
   const { id: rawId } = useLocalSearchParams<{ id: string }>()
   const id = decodeURIComponent(rawId)
   const t = useT()
+  const locale = useLocale()
   const ex = useExercise(id)
   const favorites = useStore((s) => s.favorites)
   const toggleFavorite = useStore((s) => s.toggleFavorite)
@@ -62,14 +70,7 @@ export default function ExerciseDetail() {
 
   if (!ex) {
     return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.bg,
-        }}
-      >
+      <View style={notFoundStyle}>
         <T v="muted">{t.exercise.notFound}</T>
       </View>
     )
@@ -127,7 +128,7 @@ export default function ExerciseDetail() {
           }}
         />
         <T v="h1" style={{ marginTop: spacing.xl }}>
-          {ex.name}
+          {exerciseLabel(ex, locale)}
         </T>
         <Row style={{ gap: 6, flexWrap: "wrap", marginTop: spacing.sm }}>
           <Tag text={t.catalog.levels[ex.level]} />
@@ -166,7 +167,10 @@ export default function ExerciseDetail() {
           onPress: () => {
             addToWorkout(w.id, [ex.id])
             tap()
-            Alert.alert(t.exercise.addedTitle, t.exercise.addedMessage(ex.name, w.name))
+            Alert.alert(
+              t.exercise.addedTitle,
+              t.exercise.addedMessage(exerciseLabel(ex, locale), w.name),
+            )
           },
         }))}
       />

@@ -4,6 +4,7 @@ import { Alert, ScrollView } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ActionSheet } from "@/components/ActionSheet"
 import { LazyTab } from "@/components/LazyTab"
+import { GestureScreen } from "@/components/SwipeToDelete"
 import { Button, T } from "@/components/ui"
 import { WeekSchedule } from "@/components/workouts/WeekSchedule"
 import { WorkoutList } from "@/components/workouts/WorkoutList"
@@ -73,6 +74,7 @@ function WorkoutsContent() {
           setMenu({ id: w.id, name: w.name })
         }}
         onStart={start}
+        onDelete={deleteWorkout}
       />
 
       <Button
@@ -135,7 +137,9 @@ function WorkoutsContent() {
 export default function Workouts() {
   return (
     <LazyTab idleDelayMs={300}>
-      <WorkoutsContent />
+      <GestureScreen>
+        <WorkoutsContent />
+      </GestureScreen>
     </LazyTab>
   )
 }

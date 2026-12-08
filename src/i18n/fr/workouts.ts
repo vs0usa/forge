@@ -19,4 +19,5 @@ export const workouts: Messages["workouts"] = {
   summary: (exercises, sets, minutes) => `${exercises} exos · ${sets} séries · ~${minutes} min`,
   options: "Options",
   startNamed: (name) => `Démarrer ${name}`,
+  copyName: (name) => `${name} (copie)`,
 }

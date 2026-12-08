@@ -51,7 +51,8 @@ export const settings = {
     clear: "Clear",
     resetAll: "Reset everything",
     resetAllTitle: "Reset everything?",
-    resetAllText: "Workouts, schedule, history and reminders go back to their original state.",
+    resetAllText:
+      "Workouts, schedule, history and reminders are deleted, and the setup starts again.",
     reset: "Reset",
   },
 }

@@ -4,8 +4,8 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import type { Exercise } from "@/lib/types"
 import { ExerciseAnimation } from "@/components/ExerciseAnimation"
 import { Chip, Row, T } from "@/components/ui"
-import { useT } from "@/i18n"
-import { LIBRARY, label, searchExercises } from "@/lib/exercises"
+import { useLocale, useT } from "@/i18n"
+import { exerciseLabel, label, libraryFor, searchExercises } from "@/lib/exercises"
 import { scrollInsets } from "@/lib/layout"
 import { useStore } from "@/lib/store"
 import { colors, fonts, radius, spacing } from "@/theme"
@@ -56,6 +56,7 @@ export function ExerciseBrowser({
   bottomPadding?: number
 }) {
   const t = useT()
+  const locale = useLocale()
   const custom = useStore((s) => s.customExercises)
   const favorites = useStore((s) => s.favorites)
   const [q, setQ] = useState("")
@@ -65,11 +66,11 @@ export function ExerciseBrowser({
   const [favOnly, setFavOnly] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const data = useMemo(() => {
-    const all = [...custom, ...LIBRARY]
+    const all = [...custom, ...libraryFor(locale)]
     const base = favOnly ? all.filter((e) => favorites.includes(e.id)) : all
 
     return searchExercises(base, q, { muscle, equipment, category })
-  }, [custom, favorites, favOnly, q, muscle, equipment, category])
+  }, [custom, locale, favorites, favOnly, q, muscle, equipment, category])
   const activeFilters = [equipment, category].filter(Boolean).length
   const resetAll = () => {
     setQ("")
@@ -283,6 +284,7 @@ const ExerciseRow = memo(function ExerciseRow({
   onPress: (ex: Exercise) => void
 }) {
   const t = useT()
+  const locale = useLocale()
 
   return (
     <Pressable
@@ -300,7 +302,7 @@ const ExerciseRow = memo(function ExerciseRow({
       />
       <View style={{ flex: 1 }}>
         <T style={{ fontWeight: "600" }} numberOfLines={2}>
-          {exercise.name}
+          {exerciseLabel(exercise, locale)}
           {favorite ? <T style={{ color: colors.warning }}>{t.library.favoriteMark}</T> : null}
         </T>
         <T v="small" numberOfLines={1}>

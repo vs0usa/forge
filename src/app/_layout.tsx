@@ -97,6 +97,26 @@ function workoutFrameUrls() {
   return [...new Set(urls)]
 }
 
+/**
+ * Warms the image cache for every exercise used in a workout so the gym works offline (low priority).
+ * Runs again when the onboarding ends, since that is when a fresh install gets its workouts.
+ */
+function useWorkoutImagePrefetch(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) {
+      return noCleanup
+    }
+
+    return afterFirstContent(() => {
+      const urls = workoutFrameUrls()
+
+      if (urls.length > 0) {
+        Image.prefetch(urls, "disk").catch(() => {})
+      }
+    }, 2000)
+  }, [enabled])
+}
+
 /** Notification taps, reminder re-syncs and the startup work the first screen does not need. */
 function useBackgroundServices(hydrated: boolean) {
   const router = useRouter()
@@ -134,7 +154,6 @@ function useBackgroundServices(hydrated: boolean) {
       return noCleanup
     }
 
-    useStore.getState().seed()
     SplashScreen.hideAsync().catch(() => {})
     // Nothing below is needed to draw the first screen: run it once that frame is on screen.
     let cancelled = false
@@ -143,7 +162,11 @@ function useBackgroundServices(hydrated: boolean) {
     })
     const setUpNotifications = async () => {
       await configureNotifications()
-      await ensurePermission()
+
+      // the onboarding asks on its last step, once the user knows what the notifications are for
+      if (useStore.getState().onboarded) {
+        await ensurePermission()
+      }
 
       if (!cancelled) {
         await syncReminders(useStore.getState(), true)
@@ -192,20 +215,11 @@ function useBackgroundServices(hydrated: boolean) {
         // not available on this platform: nothing to clear
       }
     })
-    // Warm the image cache for every exercise used in a workout so the gym works offline (low priority).
-    const cancelPrefetch = afterFirstContent(() => {
-      const urls = workoutFrameUrls()
-
-      if (urls.length > 0) {
-        Image.prefetch(urls, "disk").catch(() => {})
-      }
-    }, 2000)
 
     return () => {
       cancelled = true
       cancelAudio()
       cancelNotifications()
-      cancelPrefetch()
       clearTimeout(timer)
       unsub()
       appState.remove()
@@ -217,6 +231,7 @@ function useBackgroundServices(hydrated: boolean) {
 export default function RootLayout() {
   const t = useT()
   const hydrated = useHydrated()
+  const onboarded = useStore((s) => s.onboarded)
   const router = useRouter()
   const pathname = usePathname()
 
@@ -238,6 +253,7 @@ export default function RootLayout() {
     [],
   )
   useBackgroundServices(hydrated)
+  useWorkoutImagePrefetch(hydrated && onboarded)
 
   if (!hydrated) {
     return null
@@ -256,7 +272,12 @@ export default function RootLayout() {
           animation: "slide_from_right",
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "fade" }} />
+        {/* First launch (and after a reset): the tabs redirect here until the setup is done. */}
+        <Stack.Screen
+          name="onboarding"
+          options={{ headerShown: false, gestureEnabled: false, animation: "fade" }}
+        />
         <Stack.Screen name="workout/[id]" options={{ title: "" }} />
         <Stack.Screen name="exercise/[id]" options={{ title: "" }} />
         <Stack.Screen
@@ -266,6 +287,17 @@ export default function RootLayout() {
             presentation: "modal",
             animation: "slide_from_bottom",
             headerTransparent: false,
+          }}
+        />
+        <Stack.Screen
+          name="reorder"
+          options={{
+            title: t.editor.reorder,
+            presentation: "modal",
+            animation: "slide_from_bottom",
+            headerTransparent: false,
+            // a downward drag moves an exercise, it must not dismiss the sheet
+            gestureEnabled: false,
           }}
         />
         <Stack.Screen

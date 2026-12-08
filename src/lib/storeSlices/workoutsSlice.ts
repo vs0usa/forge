@@ -5,26 +5,25 @@ import type { Workout, WorkoutExercise } from "../types"
 import type { GetStore, SetStore, WorkoutActions } from "./types"
 import { uid } from "../format"
 import { itemAt } from "../guards"
-import { buildSeed } from "../seed"
+import { planSchedule } from "../onboarding"
 import { makeWorkoutExercise } from "./factories"
 
 function cloneWorkoutExercise(e: WorkoutExercise): WorkoutExercise {
   return { ...e, uid: uid(), sets: e.sets.map((x) => ({ ...x })) }
 }
 
-function moveExercise(w: Workout, exUid: string, dir: -1 | 1): Workout {
-  const i = w.exercises.findIndex((e) => e.uid === exUid)
-  const j = i + dir
-
-  if (i < 0 || j < 0 || j >= w.exercises.length) {
-    return w
-  }
-
+function reorderExercises(w: Workout, exUids: readonly string[]): Workout {
+  const rank = new Map(exUids.map((u, i) => [u, i]))
   const list = [...w.exercises]
 
-  ;[list[i], list[j]] = [list[j], list[i]]
+  list.sort((a, b) => (rank.get(a.uid) ?? list.length) - (rank.get(b.uid) ?? list.length))
 
   return { ...w, exercises: list }
+}
+
+/** Messages in the current language, for names created by the store (outside React). */
+function messages(get: GetStore) {
+  return messagesFor(resolveLocale(get().settings.language, itemAt(getLocales(), 0)?.languageCode))
 }
 
 export function createWorkoutsSlice(set: SetStore, get: GetStore): WorkoutActions {
@@ -35,15 +34,20 @@ export function createWorkoutsSlice(set: SetStore, get: GetStore): WorkoutAction
   }
 
   return {
-    seed: () => {
-      if (get().seeded) {
-        return
-      }
+    finishOnboarding: ({ workouts, trainingDays, supplements }) => {
+      set((s) => {
+        const all = [...s.workouts, ...workouts]
 
-      const { defaultRest, language } = get().settings
-      const t = messagesFor(resolveLocale(language, itemAt(getLocales(), 0)?.languageCode))
-
-      set({ ...buildSeed(defaultRest, t.seed), seeded: true })
+        return {
+          workouts: all,
+          schedule: planSchedule(
+            all.map((x) => x.id),
+            trainingDays,
+          ),
+          supplements: [...s.supplements, ...supplements],
+          onboarded: true,
+        }
+      })
     },
 
     createWorkout: () => {
@@ -81,7 +85,7 @@ export function createWorkoutsSlice(set: SetStore, get: GetStore): WorkoutAction
       const copy: Workout = {
         ...w,
         id: uid(),
-        name: `${w.name} (copie)`,
+        name: messages(get).workouts.copyName(w.name),
         exercises: w.exercises.map(cloneWorkoutExercise),
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -114,8 +118,8 @@ export function createWorkoutsSlice(set: SetStore, get: GetStore): WorkoutAction
         exercises: w.exercises.filter((e) => e.uid !== exUid),
       }))
     },
-    moveWorkoutExercise: (workoutId, exUid, dir) => {
-      mapWorkout(workoutId, (w) => moveExercise(w, exUid, dir))
+    reorderWorkoutExercises: (workoutId, exUids) => {
+      mapWorkout(workoutId, (w) => reorderExercises(w, exUids))
     },
     setScheduleDay: (day, workoutId) => {
       set((s) => ({ schedule: { ...s.schedule, [String(day)]: workoutId } }))

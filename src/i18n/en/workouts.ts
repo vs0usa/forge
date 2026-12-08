@@ -20,4 +20,6 @@ export const workouts = {
     `${exercises === 1 ? "1 exercise" : `${exercises} exercises`} · ${sets === 1 ? "1 set" : `${sets} sets`} · ~${minutes} min`,
   options: "Options",
   startNamed: (name: string) => `Start ${name}`,
+  /** Name of a duplicated workout. */
+  copyName: (name: string) => `${name} (copy)`,
 }

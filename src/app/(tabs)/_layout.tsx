@@ -1,6 +1,8 @@
+import { Redirect } from "expo-router"
 import { NativeTabs } from "expo-router/native-tabs"
 import { useT } from "@/i18n"
 import { IOS } from "@/lib/layout"
+import { useStore } from "@/lib/store"
 import { colors } from "@/theme"
 
 /**
@@ -9,6 +11,12 @@ import { colors } from "@/theme"
  */
 export default function TabsLayout() {
   const t = useT()
+  const onboarded = useStore((s) => s.onboarded)
+
+  // fresh install, or everything was reset: set up first
+  if (!onboarded) {
+    return <Redirect href="/onboarding" />
+  }
 
   return (
     <NativeTabs

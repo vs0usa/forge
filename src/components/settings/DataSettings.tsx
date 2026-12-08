@@ -59,8 +59,8 @@ export function DataSettings() {
               text: t.settings.data.reset,
               style: "destructive",
               onPress: () => {
+                // back to the onboarding (the root layout guards on `onboarded`)
                 useStore.getState().resetAll()
-                useStore.getState().seed()
               },
             },
           ])

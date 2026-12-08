@@ -6,6 +6,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import type { Workout } from "@/lib/types"
 import { ExerciseEditor } from "@/components/editor/ExerciseEditor"
 import { KeyboardScreen } from "@/components/KeyboardScreen"
+import { GestureScreen } from "@/components/SwipeToDelete"
 import { Button, Chip, Input, Row, Section, T } from "@/components/ui"
 import { getT, useT } from "@/i18n"
 import { WEEK_ORDER } from "@/lib/format"
@@ -38,10 +39,18 @@ function useAbandonedWorkoutCleanup(id: string, isNew: boolean) {
   }, [isNew])
 }
 
-/** Android header "Start" pill (iOS uses a native toolbar button instead). */
-function HeaderStartButton({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
-  const t = useT()
-
+/** Android header pill, "Start" or "Save" (iOS uses a native toolbar button instead). */
+function HeaderActionButton({
+  title,
+  icon,
+  disabled,
+  onPress,
+}: {
+  title: string
+  icon: "play" | "checkmark"
+  disabled: boolean
+  onPress: () => void
+}) {
   return (
     <Pressable
       onPress={onPress}
@@ -49,8 +58,8 @@ function HeaderStartButton({ disabled, onPress }: { disabled: boolean; onPress: 
       hitSlop={8}
       style={({ pressed }) => [styles.startBtn, { opacity: startOpacity(disabled, pressed) }]}
     >
-      <Ionicons name="play" size={13} color={colors.accentText} />
-      <Text style={styles.startText}>{t.common.start}</Text>
+      <Ionicons name={icon} size={icon === "play" ? 13 : 15} color={colors.accentText} />
+      <Text style={styles.startText}>{title}</Text>
     </Pressable>
   )
 }
@@ -118,18 +127,47 @@ function DaysSection({ workoutId }: { workoutId: string }) {
   )
 }
 
+/**
+ * A workout being created is usually for later: its header action saves (the edits are already stored)
+ * and closes. An existing one can be started right away.
+ */
+function useHeaderAction(id: string, isNew: boolean, empty: boolean) {
+  const router = useRouter()
+  const t = useT()
+  const start = useStartSession()
+
+  return isNew
+    ? {
+        title: t.common.save,
+        icon: "checkmark" as const,
+        disabled: false,
+        run: () => {
+          router.back()
+        },
+      }
+    : {
+        title: t.common.start,
+        icon: "play" as const,
+        disabled: empty,
+        run: () => {
+          start(id)
+        },
+      }
+}
+
 function WorkoutEditorContent() {
   const { id, isNew } = useLocalSearchParams<{ id: string; isNew?: string }>()
   const router = useRouter()
   const t = useT()
   const workout = useStore((s) => s.workouts.find((w) => w.id === id))
   const updateWorkout = useStore((s) => s.updateWorkout)
-  const start = useStartSession()
   const unit = useStore((s) => s.settings.unit)
   const isNewWorkout = isNew !== undefined && isNew !== ""
 
   // Clean up abandoned new workouts / give a default name.
   useAbandonedWorkoutCleanup(id, isNewWorkout)
+
+  const action = useHeaderAction(id, isNewWorkout, (workout?.exercises.length ?? 0) === 0)
 
   if (!workout) {
     return (
@@ -156,11 +194,11 @@ function WorkoutEditorContent() {
             ? undefined
             : // oxlint-disable-next-line react/no-unstable-nested-components -- headerRight is a render callback React Navigation calls as a function, not a component type: nothing remounts
               () => (
-                <HeaderStartButton
-                  disabled={workout.exercises.length === 0}
-                  onPress={() => {
-                    start(workout.id)
-                  }}
+                <HeaderActionButton
+                  title={action.title}
+                  icon={action.icon}
+                  disabled={action.disabled}
+                  onPress={action.run}
                 />
               ),
         }}
@@ -170,13 +208,11 @@ function WorkoutEditorContent() {
           <Stack.Toolbar.Button
             variant="prominent"
             tintColor={colors.accent}
-            disabled={workout.exercises.length === 0}
+            disabled={action.disabled}
             style={{ color: colors.accentText, fontWeight: "700" }}
-            onPress={() => {
-              start(workout.id)
-            }}
+            onPress={action.run}
           >
-            {t.common.start}
+            {action.title}
           </Stack.Toolbar.Button>
         </Stack.Toolbar>
       ) : null}
@@ -266,7 +302,9 @@ const styles = StyleSheet.create({
 export default function WorkoutEditor() {
   return (
     <KeyboardScreen>
-      <WorkoutEditorContent />
+      <GestureScreen>
+        <WorkoutEditorContent />
+      </GestureScreen>
     </KeyboardScreen>
   )
 }

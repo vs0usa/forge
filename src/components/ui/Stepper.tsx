@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Text, TextInput, View } from "react-native"
+import { Text, TextInput, useWindowDimensions, View } from "react-native"
 import { useT } from "@/i18n"
 import { sanitizeNumber } from "@/lib/numbers"
 import { colors } from "@/theme"
@@ -8,6 +8,9 @@ import { Row } from "./layout"
 import { styles } from "./styles"
 
 export type StepSource = "step" | "type"
+
+/** Beyond this, the digits stop growing with the system text size (the row has no room left). */
+const MAX_FONT_SCALE = 1.35
 
 /**
  * `parseFloat`, not `Number`: an empty field must parse to NaN (ignored), not 0, and "12." must keep
@@ -45,6 +48,9 @@ export function Stepper({
   const [text, setText] = useState(value === undefined ? "" : String(value))
   const [prevValue, setPrevValue] = useState(value)
   const isCompact = compact === true
+  // Larger system text (Dynamic Type / font size): widen the field with it so "135" never shows as "13".
+  const { fontScale } = useWindowDimensions()
+  const fieldWidth = width * Math.min(Math.max(fontScale, 1), MAX_FONT_SCALE)
   const isInteger = integer === true
 
   if (value !== prevValue) {
@@ -76,7 +82,7 @@ export function Stepper({
         }}
         style={btn}
       />
-      <View style={[styles.stepField, { width }]}>
+      <View style={[styles.stepField, { width: fieldWidth }]}>
         <TextInput
           value={text}
           onChangeText={(raw) => {
@@ -95,12 +101,15 @@ export function Stepper({
           keyboardType={isInteger ? "number-pad" : "decimal-pad"}
           selectTextOnFocus
           maxLength={7}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
           style={styles.stepInput}
           placeholder="0"
           placeholderTextColor={colors.faint}
         />
         {suffix !== undefined && suffix !== "" ? (
-          <Text style={styles.stepSuffix}>{suffix}</Text>
+          <Text style={styles.stepSuffix} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+            {suffix}
+          </Text>
         ) : null}
       </View>
       <IconButton
