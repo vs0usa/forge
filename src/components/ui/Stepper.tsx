@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Text, TextInput, useWindowDimensions, View } from "react-native"
 import { useT } from "@/i18n"
+import { IOS } from "@/lib/layout"
 import { sanitizeNumber } from "@/lib/numbers"
 import { colors } from "@/theme"
 import { IconButton } from "./Button"
@@ -52,6 +53,7 @@ export function Stepper({
   const { fontScale } = useWindowDimensions()
   const fieldWidth = width * Math.min(Math.max(fontScale, 1), MAX_FONT_SCALE)
   const isInteger = integer === true
+  const hasSuffix = suffix !== undefined && suffix !== ""
 
   if (value !== prevValue) {
     // keep partially typed text like "12." if it still parses to the same number
@@ -102,12 +104,19 @@ export function Stepper({
           selectTextOnFocus
           maxLength={7}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
-          style={styles.stepInput}
+          style={
+            IOS
+              ? [styles.stepInput, { flexGrow: 1, textAlign: hasSuffix ? "right" : "center" }]
+              : styles.stepInput
+          }
           placeholder="0"
           placeholderTextColor={colors.faint}
         />
-        {suffix !== undefined && suffix !== "" ? (
-          <Text style={styles.stepSuffix} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+        {hasSuffix ? (
+          <Text
+            style={IOS ? [styles.stepSuffix, { flexGrow: 1 }] : styles.stepSuffix}
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+          >
             {suffix}
           </Text>
         ) : null}
