@@ -58,6 +58,7 @@ function moveTo(positions: Positions, uid: string, to: number): Positions {
  */
 function ReorderRow({
   item,
+  index,
   count,
   positions,
   dragging,
@@ -65,6 +66,7 @@ function ReorderRow({
   onDrop,
 }: {
   item: WorkoutExercise
+  index: number
   count: number
   positions: SharedValue<Positions>
   dragging: SharedValue<string | null>
@@ -77,7 +79,7 @@ function ReorderRow({
   const ex = findExercise(item.exerciseId, custom)
   const name = ex ? exerciseLabel(ex, locale) : t.editor.deletedExercise
   const start = useSharedValue(0)
-  const y = useSharedValue((positions.get()[item.uid] ?? 0) * ROW)
+  const y = useSharedValue(index * ROW)
   const pan = usePanGesture({
     runOnJS: true,
     activateAfterLongPress: 150,
@@ -176,10 +178,11 @@ export function ReorderList({
 
   return (
     <View style={{ height: items.length * ROW, marginTop: spacing.sm }}>
-      {items.map((item) => (
+      {items.map((item, index) => (
         <ReorderRow
           key={item.uid}
           item={item}
+          index={index}
           count={items.length}
           positions={positions}
           dragging={dragging}
