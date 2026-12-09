@@ -10,7 +10,8 @@
     "backgroundColor": "#000000",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "dev.sousa.forge"
+      "bundleIdentifier": "dev.sousa.forge",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
     "android": {
       "package": "dev.sousa.forge",
@@ -106,6 +107,9 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": { "projectId": "a4847507-fa08-45ae-ac55-f4d97e580230" }
     }
   }
 }
