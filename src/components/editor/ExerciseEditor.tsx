@@ -126,7 +126,7 @@ function ModeAndRest({ workoutId, item }: { workoutId: string; item: WorkoutExer
   const update = useStore((s) => s.updateWorkoutExercise)
 
   return (
-    <Row style={{ marginTop: spacing.md, gap: 6 }}>
+    <Row style={{ marginTop: spacing.md, gap: 6, flexWrap: "wrap" }}>
       <Chip
         label={t.editor.reps}
         active={item.mode === "reps"}
