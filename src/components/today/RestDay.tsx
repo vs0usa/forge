@@ -35,6 +35,8 @@ export function RestDay({
           {workouts.map((w) => (
             <Pressable
               key={w.id}
+              accessibilityRole="button"
+              accessibilityLabel={w.name || t.today.untitled}
               onPress={() => {
                 onStart(w.id)
               }}
@@ -48,6 +50,8 @@ export function RestDay({
             </Pressable>
           ))}
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.session.freeWorkout}
             onPress={() => {
               onStart(null)
             }}

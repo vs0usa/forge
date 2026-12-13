@@ -25,4 +25,5 @@ export const common: Messages["common"] = {
   reps: "reps",
   decrease: "Moins",
   increase: "Plus",
+  colorNames: ["Citron vert", "Bleu", "Orange", "Violet", "Vert", "Ambre", "Rose", "Cyan"],
 }

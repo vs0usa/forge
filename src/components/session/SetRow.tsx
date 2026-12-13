@@ -210,26 +210,34 @@ export function SetRow(props: SetRowProps) {
   const { index: i, exIndex, isNext, canRemove } = props
   const t = useT()
   const removeSet = useStore((st) => st.removeSet)
+  const confirmRemove = () => {
+    if (!canRemove) {
+      return
+    }
+
+    Alert.alert(t.session.deleteSetTitle(i + 1), undefined, [
+      { text: t.common.cancel, style: "cancel" },
+      {
+        text: t.common.delete,
+        style: "destructive",
+        onPress: () => {
+          removeSet(exIndex, i)
+        },
+      },
+    ])
+  }
 
   return (
     <View style={styles.setRow}>
       <Pressable
         hitSlop={6}
-        onLongPress={() => {
-          if (!canRemove) {
-            return
+        onLongPress={confirmRemove}
+        accessibilityLabel={`${t.session.set} ${i + 1}`}
+        accessibilityActions={canRemove ? [{ name: "delete", label: t.common.delete }] : undefined}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === "delete") {
+            confirmRemove()
           }
-
-          Alert.alert(t.session.deleteSetTitle(i + 1), undefined, [
-            { text: t.common.cancel, style: "cancel" },
-            {
-              text: t.common.delete,
-              style: "destructive",
-              onPress: () => {
-                removeSet(exIndex, i)
-              },
-            },
-          ])
         }}
         style={{ width: 28 }}
       >

@@ -36,6 +36,8 @@ export function TodaySupplements({
     >
       {supplements.length === 0 ? (
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.today.addReminder}
           onPress={() => {
             router.push("/supplement/new")
           }}

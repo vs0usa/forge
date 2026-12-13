@@ -129,10 +129,12 @@ export function ColorSection({ color, patch }: { color: string; patch: Patch }) 
   return (
     <Section title={t.supplement.color}>
       <Row style={{ gap: 12 }}>
-        {workoutColors.map((c) => (
+        {workoutColors.map((c, i) => (
           <Pressable
             key={c}
-            accessibilityLabel={t.supplement.colorLabel(c)}
+            accessibilityRole="button"
+            accessibilityLabel={t.supplement.colorLabel(t.common.colorNames[i] ?? c)}
+            accessibilityState={{ selected: color === c }}
             hitSlop={4}
             onPress={() => {
               patch({ color: c })

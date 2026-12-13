@@ -55,6 +55,8 @@ export function ActionSheet({
           {options.map((o) => (
             <Pressable
               key={o.id ?? o.label}
+              accessibilityRole="button"
+              accessibilityLabel={o.label}
               onPress={() => {
                 onClose()
                 // let the sheet start closing before navigating / opening an alert

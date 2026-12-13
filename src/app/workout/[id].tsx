@@ -78,10 +78,12 @@ function ColorPicker({ workout }: { workout: Workout }) {
 
   return (
     <Row style={{ gap: 12, marginTop: spacing.lg }}>
-      {workoutColors.map((c) => (
+      {workoutColors.map((c, i) => (
         <Pressable
           key={c}
-          accessibilityLabel={t.editor.color(c)}
+          accessibilityRole="button"
+          accessibilityLabel={t.editor.color(t.common.colorNames[i] ?? c)}
+          accessibilityState={{ selected: workout.color === c }}
           onPress={() => {
             updateWorkout(workout.id, { color: c })
           }}

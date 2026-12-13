@@ -26,4 +26,5 @@ export const common = {
   /** Stepper − / + buttons (accessibility). */
   decrease: "Decrease",
   increase: "Increase",
+  colorNames: ["Lime", "Blue", "Orange", "Purple", "Green", "Amber", "Pink", "Cyan"],
 }

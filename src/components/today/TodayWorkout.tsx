@@ -115,6 +115,8 @@ export function TodayWorkout({
         ))}
         {workout.exercises.length === 0 && (
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.today.noExercises}
             onPress={() => {
               router.push({ pathname: "/workout/[id]", params: { id: workout.id } })
             }}
