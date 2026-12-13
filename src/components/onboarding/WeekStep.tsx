@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons"
 import { useRouter } from "expo-router"
-import { useState } from "react"
-import { Pressable, StyleSheet, View } from "react-native"
+import { useRef, useState } from "react"
+import { type LayoutChangeEvent, Pressable, StyleSheet, View } from "react-native"
 import type { DayPlan } from "@/lib/onboarding"
 import { Button, Chip, IconButton, Input, Row, T } from "@/components/ui"
 import { useLocale, useT } from "@/i18n"
@@ -84,12 +84,14 @@ function DayCard({
   open,
   onToggle,
   onPlan,
+  onLayout,
 }: {
   day: number
   plan: DayPlan | undefined
   open: boolean
   onToggle: () => void
   onPlan: (kind: DayPlan["kind"]) => void
+  onLayout: (e: LayoutChangeEvent) => void
 }) {
   const t = useT()
   const workouts = useStore((s) => s.workouts)
@@ -105,11 +107,18 @@ function DayCard({
   }
 
   return (
-    <View style={[styles.card, open && styles.cardOpen]}>
+    <View style={[styles.card, open && styles.cardOpen]} onLayout={onLayout}>
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        accessibilityLabel={[
+          t.dates.dayNames[day],
+          summary,
+          planned || summary === t.onboarding.notPlanned ? null : t.onboarding.notPlanned,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+        accessibilityState={{ expanded: open, checked: planned }}
         style={({ pressed }) => [styles.cardHead, pressed && { opacity: 0.6 }]}
       >
         <View style={{ flex: 1 }}>
@@ -157,11 +166,14 @@ function DayCard({
 export function WeekStep({
   draft,
   onChange,
+  onReveal,
 }: {
   draft: Draft
   onChange: (p: Partial<Draft>) => void
+  onReveal: (y: number) => void
 }) {
   const t = useT()
+  const revealOpened = useRef(false)
   const [openDay, setOpenDay] = useState<number | null>(
     () => daysToPlan(draft.week, useStore.getState().workouts)[0] ?? null,
   )
@@ -185,6 +197,7 @@ export function WeekStep({
 
     // a rest day needs nothing more: move on to the next day to plan
     if (kind === "rest") {
+      revealOpened.current = true
       setOpenDay(daysToPlan(week, st.workouts)[0] ?? null)
     }
   }
@@ -203,6 +216,12 @@ export function WeekStep({
           }}
           onPlan={(kind) => {
             plan(d, kind)
+          }}
+          onLayout={(e) => {
+            if (openDay === d && revealOpened.current) {
+              revealOpened.current = false
+              onReveal(e.nativeEvent.layout.y - spacing.md)
+            }
           }}
         />
       ))}

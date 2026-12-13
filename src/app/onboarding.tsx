@@ -1,7 +1,10 @@
 import { useRouter } from "expo-router"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { BackHandler, View } from "react-native"
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
+} from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type { Draft } from "@/components/onboarding/draft"
 import { KeyboardScreen } from "@/components/KeyboardScreen"
@@ -58,6 +61,7 @@ export default function Onboarding() {
   const [draft, setDraft] = useState<Draft>(INITIAL)
   const [index, setIndex] = useState(0)
   const [busy, setBusy] = useState(false)
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null)
   const workouts = useStore((s) => s.workouts)
   const step = STEPS[Math.min(index, STEPS.length - 1)] ?? "welcome"
   const isLast = index >= STEPS.length - 1
@@ -141,6 +145,7 @@ export default function Onboarding() {
           <View style={{ width: 34 }} />
         </Row>
         <KeyboardAwareScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           bottomOffset={24}
           contentContainerStyle={{
@@ -152,7 +157,15 @@ export default function Onboarding() {
         >
           {step === "welcome" && <WelcomeStep />}
           {step === "basics" && <BasicsStep />}
-          {step === "week" && <WeekStep draft={draft} onChange={change} />}
+          {step === "week" && (
+            <WeekStep
+              draft={draft}
+              onChange={change}
+              onReveal={(y) => {
+                scrollRef.current?.scrollTo({ y, animated: true })
+              }}
+            />
+          )}
           {step === "reminders" && <RemindersStep draft={draft} onChange={change} />}
         </KeyboardAwareScrollView>
         <View style={{ paddingHorizontal: 22, paddingBottom: insets.bottom + spacing.lg }}>
