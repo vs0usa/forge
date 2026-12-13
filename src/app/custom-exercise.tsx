@@ -40,7 +40,7 @@ function ChipSection({
 }
 
 function CustomExerciseContent() {
-  const { target } = useLocalSearchParams<{ target?: string }>()
+  const { target, selected } = useLocalSearchParams<{ target?: string; selected?: string }>()
   const router = useRouter()
   const t = useT()
   const add = useStore((s) => s.addCustomExercise)
@@ -71,12 +71,13 @@ function CustomExerciseContent() {
         .map((s) => s.trim())
         .filter(Boolean),
     })
+    const picked = [...(selected ?? "").split(",").filter(Boolean), id]
 
     if (target === "session") {
-      addToSession([id])
+      addToSession(picked)
       router.dismiss(2)
     } else if (hasTarget) {
-      addToWorkout(target, [id])
+      addToWorkout(target, picked)
       router.dismiss(2)
     } else {
       router.back()
