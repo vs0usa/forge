@@ -4,9 +4,10 @@ A personal workout app (Expo SDK 58 / React Native): today's workout on launch, 
 a weekly schedule, a library of 880 animated exercises, guided sessions with a rest timer, history
 and supplement reminders (whey, creatine…). English and French.
 
-The first launch (and Settings → Reset everything) opens a short setup: language, unit and rest,
-then a program (build your own workout, start from a template, or nothing), training days and
-reminders. Nothing is created without the user choosing it.
+The first launch (and Settings → Reset everything) opens a short setup in the device language: unit
+and rest, then the week day by day (each day gets its own workout, built from the library, or is a
+rest day; all seven must be planned), then reminders. There are no ready-made programs: every
+workout is the user's own.
 
 ## Run in development (emulator)
 

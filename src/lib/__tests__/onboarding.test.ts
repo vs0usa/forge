@@ -1,33 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { messagesFor } from "@/i18n/core"
-import { findExercise, LIBRARY, exerciseLabel, libraryFor, searchExercises } from "@/lib/exercises"
-import {
-  buildSupplements,
-  buildTemplate,
-  planSchedule,
-  TEMPLATE_IDS,
-  templateExercises,
-} from "@/lib/onboarding"
+import { LIBRARY, exerciseLabel, libraryFor, searchExercises } from "@/lib/exercises"
+import { buildSupplements, daysToPlan, isDayPlanned, weekSchedule } from "@/lib/onboarding"
 import { migrateState } from "@/lib/storeSlices/persistence"
 
-describe("onboarding templates", () => {
-  it("only use exercises of the library", () => {
-    for (const id of TEMPLATE_IDS) {
-      for (const ex of templateExercises(id).flat()) {
-        expect(findExercise(ex), `${id}: ${ex}`).toBeDefined()
-      }
-    }
-  })
-
-  it("are named in the current language, with loads left to the user", () => {
-    const [push] = buildTemplate("ppl", 90, messagesFor("fr").onboarding.workoutNames)
-    const legs = buildTemplate("ppl", 90, messagesFor("fr").onboarding.workoutNames)[2]
-
-    expect(push.name).toBe("Push")
-    expect(legs.name).toBe("Jambes")
-    expect(push.exercises.flatMap((e) => e.sets).every((s) => s.weight === 0)).toBe(true)
-  })
-
+describe("onboarding supplements", () => {
   it("creates daily supplement reminders", () => {
     const [creatine] = buildSupplements(["creatine"], messagesFor("en").onboarding.supplements)
 
@@ -41,23 +18,36 @@ describe("onboarding templates", () => {
   })
 })
 
-describe("planSchedule", () => {
-  it("rotates the workouts over the training days, Monday first", () => {
-    // Mon, Wed, Fri, Sun
-    expect(planSchedule(["a", "b"], [0, 1, 3, 5])).toEqual({
-      "1": "a",
-      "2": null,
-      "3": "b",
-      "4": null,
-      "5": "a",
-      "6": null,
-      "0": "b",
-    })
+describe("onboarding week", () => {
+  const full = {
+    id: "a",
+    exercises: [{ uid: "1", exerciseId: "Plank", mode: "time" as const, rest: 30, sets: [] }],
+  }
+  const empty = { id: "b", exercises: [] }
+
+  it("counts a day as planned once it is a rest day or a workout with exercises", () => {
+    expect(isDayPlanned(undefined, [full])).toBe(false)
+    expect(isDayPlanned({ kind: "rest" }, [])).toBe(true)
+    expect(isDayPlanned({ kind: "workout", workoutId: "a" }, [full, empty])).toBe(true)
+    expect(isDayPlanned({ kind: "workout", workoutId: "b" }, [full, empty])).toBe(false)
+    expect(isDayPlanned({ kind: "workout", workoutId: "gone" }, [full])).toBe(false)
   })
 
-  it("leaves every day free without workouts or days", () => {
-    expect(Object.values(planSchedule([], [1, 2, 3])).every((v) => v === null)).toBe(true)
-    expect(Object.values(planSchedule(["a"], [])).every((v) => v === null)).toBe(true)
+  it("lists the days left to plan, Monday first", () => {
+    expect(daysToPlan({}, [])).toEqual([1, 2, 3, 4, 5, 6, 0])
+    expect(
+      daysToPlan({ 1: { kind: "rest" }, 0: { kind: "workout", workoutId: "b" } }, [empty]),
+    ).toEqual([2, 3, 4, 5, 6, 0])
+  })
+
+  it("gives every day its own workout, or a rest day", () => {
+    expect(
+      weekSchedule({
+        1: { kind: "workout", workoutId: "a" },
+        2: { kind: "rest" },
+        4: { kind: "workout", workoutId: "b" },
+      }),
+    ).toEqual({ "1": "a", "2": null, "3": null, "4": "b", "5": null, "6": null, "0": null })
   })
 })
 

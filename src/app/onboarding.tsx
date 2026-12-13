@@ -4,67 +4,53 @@ import { BackHandler, View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import type { Draft } from "@/components/onboarding/draft"
-import type { Workout } from "@/lib/types"
 import { KeyboardScreen } from "@/components/KeyboardScreen"
 import { BasicsStep, WelcomeStep } from "@/components/onboarding/IntroSteps"
-import { RemindersStep, ScheduleStep } from "@/components/onboarding/PlanSteps"
-import { ProgramStep } from "@/components/onboarding/ProgramStep"
+import { RemindersStep } from "@/components/onboarding/RemindersStep"
+import { WeekStep } from "@/components/onboarding/WeekStep"
 import { Button, IconButton, ProgressBar, Row } from "@/components/ui"
 import { getT, useT } from "@/i18n"
+import { WEEK_ORDER } from "@/lib/format"
 import { ensurePermission } from "@/lib/notifications"
-import { buildSupplements, buildTemplate, SUGGESTED_DAYS } from "@/lib/onboarding"
+import { buildSupplements, daysToPlan, weekSchedule } from "@/lib/onboarding"
 import { markFirstContent } from "@/lib/perf"
 import { useStore } from "@/lib/store"
 import { colors, spacing } from "@/theme"
 
-type Step = "welcome" | "basics" | "program" | "schedule" | "reminders"
+type Step = "welcome" | "basics" | "week" | "reminders"
 
-const INITIAL: Draft = {
-  program: "own",
-  ownId: null,
-  ownName: "",
-  days: [...SUGGESTED_DAYS.own],
-  supplements: [],
-}
+const STEPS: readonly Step[] = ["welcome", "basics", "week", "reminders"]
+const INITIAL: Draft = { week: {}, supplements: [] }
 
-/** Applies the draft: creates the workouts and reminders, plans the week. */
+/** Applies the draft: names the unnamed workouts after their day, plans the week, creates the reminders. */
 async function applyDraft(draft: Draft) {
   const st = useStore.getState()
   const t = getT()
-  let workouts: Workout[] = []
 
-  if (draft.program === "own") {
-    const name = draft.ownName.trim() || t.onboarding.ownNamePlaceholder
-    const id =
-      draft.ownId !== null && st.workouts.some((w) => w.id === draft.ownId)
-        ? draft.ownId
-        : st.createWorkout()
+  for (const d of WEEK_ORDER) {
+    const plan = draft.week[d]
+    const workout =
+      plan?.kind === "workout" ? st.workouts.find((w) => w.id === plan.workoutId) : undefined
 
-    st.updateWorkout(id, { name })
-  } else {
-    // a workout started with "Build my own" before switching to another choice
-    if (draft.ownId !== null) {
-      st.deleteWorkout(draft.ownId)
-    }
-
-    if (draft.program !== "later") {
-      workouts = buildTemplate(draft.program, st.settings.defaultRest, t.onboarding.workoutNames)
+    if (workout && !workout.name.trim()) {
+      st.updateWorkout(workout.id, { name: t.dates.dayNames[d] ?? "" })
     }
   }
 
-  const trainingDays = draft.program === "later" ? [] : draft.days
+  const schedule = weekSchedule(draft.week)
   const supplements = buildSupplements(draft.supplements, t.onboarding.supplements)
+  const trains = Object.values(schedule).some((id) => id !== null)
   const wantsNotifications =
-    supplements.length > 0 || (st.settings.workoutReminder.enabled && trainingDays.length > 0)
+    supplements.length > 0 || (st.settings.workoutReminder.enabled && trains)
 
   if (wantsNotifications) {
     await ensurePermission().catch(() => false)
   }
 
-  st.finishOnboarding({ workouts, trainingDays, supplements })
+  st.finishOnboarding({ schedule, supplements })
 }
 
-/** First launch (and after a reset): language, basics, program, week and reminders. */
+/** First launch (and after a reset): basics, the week day by day, and reminders. */
 export default function Onboarding() {
   const t = useT()
   const router = useRouter()
@@ -72,12 +58,11 @@ export default function Onboarding() {
   const [draft, setDraft] = useState<Draft>(INITIAL)
   const [index, setIndex] = useState(0)
   const [busy, setBusy] = useState(false)
-  const steps: Step[] =
-    draft.program === "later"
-      ? ["welcome", "basics", "program", "reminders"]
-      : ["welcome", "basics", "program", "schedule", "reminders"]
-  const step = steps[Math.min(index, steps.length - 1)] ?? "welcome"
-  const isLast = index >= steps.length - 1
+  const workouts = useStore((s) => s.workouts)
+  const step = STEPS[Math.min(index, STEPS.length - 1)] ?? "welcome"
+  const isLast = index >= STEPS.length - 1
+  // every day must be planned (a workout with exercises, or rest) before moving on
+  const daysLeft = step === "week" ? daysToPlan(draft.week, workouts).length : 0
   const change = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }))
   }
@@ -125,6 +110,8 @@ export default function Onboarding() {
 
   if (step === "welcome") {
     title = t.onboarding.getStarted
+  } else if (daysLeft > 0) {
+    title = t.onboarding.daysLeft(daysLeft)
   } else if (isLast) {
     title = t.onboarding.finish
   }
@@ -147,9 +134,9 @@ export default function Onboarding() {
           <View
             style={{ flex: 1 }}
             accessible
-            accessibilityLabel={t.onboarding.stepOf(index + 1, steps.length)}
+            accessibilityLabel={t.onboarding.stepOf(index + 1, STEPS.length)}
           >
-            {index > 0 && <ProgressBar value={index / (steps.length - 1)} height={3} />}
+            {index > 0 && <ProgressBar value={index / (STEPS.length - 1)} height={3} />}
           </View>
           <View style={{ width: 34 }} />
         </Row>
@@ -165,12 +152,11 @@ export default function Onboarding() {
         >
           {step === "welcome" && <WelcomeStep />}
           {step === "basics" && <BasicsStep />}
-          {step === "program" && <ProgramStep draft={draft} onChange={change} />}
-          {step === "schedule" && <ScheduleStep draft={draft} onChange={change} />}
+          {step === "week" && <WeekStep draft={draft} onChange={change} />}
           {step === "reminders" && <RemindersStep draft={draft} onChange={change} />}
         </KeyboardAwareScrollView>
         <View style={{ paddingHorizontal: 22, paddingBottom: insets.bottom + spacing.lg }}>
-          <Button title={title} onPress={next} disabled={busy} />
+          <Button title={title} onPress={next} disabled={busy || daysLeft > 0} />
         </View>
       </View>
     </KeyboardScreen>

@@ -1,12 +1,10 @@
-import type { ProgramChoice, SupplementKey } from "@/lib/onboarding"
+import type { SupplementKey, WeekPlan } from "@/lib/onboarding"
 
-/** Choices made during the onboarding, applied when it ends (settings are saved as they change). */
+/**
+ * Choices made during the onboarding, applied when it ends (settings are saved as they change).
+ * A day's workout lives in the store from the moment the day is set to "Workout", so the exercise picker can fill it.
+ */
 export type Draft = {
-  program: ProgramChoice
-  /** Workout being built with "Build my own" (created in the store when exercises are first added). */
-  ownId: string | null
-  ownName: string
-  /** JS weekdays, 0 = Sunday. */
-  days: number[]
+  week: WeekPlan
   supplements: SupplementKey[]
 }

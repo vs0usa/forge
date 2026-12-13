@@ -5,7 +5,6 @@ import type { Workout, WorkoutExercise } from "../types"
 import type { GetStore, SetStore, WorkoutActions } from "./types"
 import { uid } from "../format"
 import { itemAt } from "../guards"
-import { planSchedule } from "../onboarding"
 import { makeWorkoutExercise } from "./factories"
 
 function cloneWorkoutExercise(e: WorkoutExercise): WorkoutExercise {
@@ -34,20 +33,12 @@ export function createWorkoutsSlice(set: SetStore, get: GetStore): WorkoutAction
   }
 
   return {
-    finishOnboarding: ({ workouts, trainingDays, supplements }) => {
-      set((s) => {
-        const all = [...s.workouts, ...workouts]
-
-        return {
-          workouts: all,
-          schedule: planSchedule(
-            all.map((x) => x.id),
-            trainingDays,
-          ),
-          supplements: [...s.supplements, ...supplements],
-          onboarded: true,
-        }
-      })
+    finishOnboarding: ({ schedule, supplements }) => {
+      set((s) => ({
+        schedule,
+        supplements: [...s.supplements, ...supplements],
+        onboarded: true,
+      }))
     },
 
     createWorkout: () => {

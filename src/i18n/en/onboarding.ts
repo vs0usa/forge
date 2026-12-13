@@ -3,14 +3,12 @@ export const onboarding = {
   /** "Step 2 of 5" (accessibility). */
   stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
   continue: "Continue",
-  skip: "Skip",
   finish: "Let's go",
 
   // welcome
   welcomeTitle: "Forge",
   welcomeText: "Plan your workouts, follow them set by set, and never miss a rest or a supplement.",
   getStarted: "Get started",
-  language: "Language",
 
   // basics
   basicsTitle: "Your basics",
@@ -19,39 +17,20 @@ export const onboarding = {
   rest: "Rest between sets",
   restHint: "Default for new exercises",
 
-  // program
-  programTitle: "Your program",
-  programText: "Start from a template you can edit, or build your own workout.",
-  choices: {
-    own: { title: "Build my own", text: "Pick exercises from the library of 880" },
-    ppl: { title: "Push / Pull / Legs", text: "3 workouts · chest & shoulders, back, legs" },
-    upperLower: { title: "Upper / Lower", text: "2 workouts · upper body, lower body" },
-    fullBody: { title: "Full body", text: "1 workout · the whole body each time" },
-    later: { title: "Later", text: "Start with an empty program" },
-  },
-  workoutNames: {
-    push: "Push",
-    pull: "Pull",
-    legs: "Legs",
-    upper: "Upper body",
-    lower: "Lower body",
-    fullBody: "Full body",
-  },
-  ownName: "Workout name",
-  ownNamePlaceholder: "My workout",
+  // week
+  weekTitle: "Your week",
+  weekText:
+    "Plan each day: build its workout, or make it a rest day. Sets, reps and loads can be adjusted later.",
+  notPlanned: "To plan",
+  workout: "Workout",
+  workoutName: "Workout name",
   addExercises: "Add exercises",
   addMore: "Add more",
-  noExercises: "No exercises yet. You can also add them later.",
-  templateHint: "Loads start at 0: enter yours during the first workout.",
+  noExercises: "Add at least one exercise.",
   /** "5 exercises" */
   exerciseCount: (n: number) => (n === 1 ? "1 exercise" : `${n} exercises`),
-
-  // schedule
-  scheduleTitle: "Training days",
-  scheduleText: "Your workouts take turns on these days. The other days are rest days.",
-  /** "3 days a week" */
-  daysPerWeek: (n: number) => (n === 1 ? "1 day a week" : `${n} days a week`),
-  noDays: "No day picked: you'll start your workouts yourself.",
+  /** Continue button while days are missing: "2 days left to plan" */
+  daysLeft: (n: number) => (n === 1 ? "1 day left to plan" : `${n} days left to plan`),
 
   // reminders
   remindersTitle: "Reminders",

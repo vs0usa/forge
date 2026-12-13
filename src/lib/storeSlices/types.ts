@@ -26,10 +26,9 @@ export type State = {
 }
 
 export type WorkoutActions = {
-  /** Ends the first-launch setup: adds the chosen workouts and supplements, plans the week. */
+  /** Ends the first-launch setup (its workouts are already in the store): plans the week, adds the supplements. */
   finishOnboarding: (setup: {
-    workouts: Workout[]
-    trainingDays: number[]
+    schedule: Record<string, string | null>
     supplements: Supplement[]
   }) => void
   createWorkout: () => string
