@@ -40,6 +40,8 @@ export const settings: Messages["settings"] = {
     text: "Les animations des exos de tes séances sont gardées en cache automatiquement. Tu peux aussi télécharger toute la librairie (~60 Mo).",
     progress: (done, total) => `${done}/${total} images`,
     downloadAll: "Tout télécharger",
+    downloaded: "Toute la librairie est téléchargée.",
+    incomplete: "Certaines images n'ont pas pu être téléchargées. Réessaie avec du réseau.",
   },
   data: {
     title: "Données",

@@ -10,6 +10,7 @@ import { spacing } from "@/theme"
 export function OfflineDownload() {
   const t = useT()
   const [download, setDownload] = useState<{ done: number; total: number } | null>(null)
+  const [complete, setComplete] = useState<boolean | null>(null)
   const downloading = useRef(false)
   const downloadAll = async () => {
     if (downloading.current) {
@@ -17,6 +18,8 @@ export function OfflineDownload() {
     }
 
     downloading.current = true
+    setComplete(null)
+    let ok = true
     const urls = LIBRARY.flatMap((e) => frameUrls(e))
     const chunk = 40
 
@@ -24,14 +27,15 @@ export function OfflineDownload() {
 
     for (let i = 0; i < urls.length; i += chunk) {
       // oxlint-disable-next-line no-await-in-loop -- chunks go one after another on purpose: progress per chunk, and no flood of parallel requests
-      await Image.prefetch(urls.slice(i, i + chunk), "disk").catch(() => false)
+      const fetched = await Image.prefetch(urls.slice(i, i + chunk), "disk").catch(() => false)
+
+      ok &&= fetched
       setDownload({ done: Math.min(urls.length, i + chunk), total: urls.length })
     }
 
     downloading.current = false
-    setTimeout(() => {
-      setDownload(null)
-    }, 1500)
+    setDownload(null)
+    setComplete(ok)
   }
 
   return (
@@ -45,16 +49,23 @@ export function OfflineDownload() {
           <T v="small">{t.settings.offline.progress(download.done, download.total)}</T>
         </View>
       ) : (
-        <Button
-          small
-          title={t.settings.offline.downloadAll}
-          icon="cloud-download-outline"
-          variant="secondary"
-          onPress={() => {
-            void downloadAll()
-          }}
-          style={{ marginTop: spacing.md, alignSelf: "flex-start" }}
-        />
+        <>
+          {complete !== null && (
+            <T v="small" style={{ marginTop: spacing.md }}>
+              {complete ? t.settings.offline.downloaded : t.settings.offline.incomplete}
+            </T>
+          )}
+          <Button
+            small
+            title={t.settings.offline.downloadAll}
+            icon="cloud-download-outline"
+            variant="secondary"
+            onPress={() => {
+              void downloadAll()
+            }}
+            style={{ marginTop: spacing.md, alignSelf: "flex-start" }}
+          />
+        </>
       )}
     </Section>
   )

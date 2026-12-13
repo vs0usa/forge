@@ -39,6 +39,8 @@ export const settings = {
     text: "Animations for the exercises in your workouts are cached automatically. You can also download the whole library (~60 MB).",
     progress: (done: number, total: number) => `${done}/${total} images`,
     downloadAll: "Download all",
+    downloaded: "The whole library is downloaded.",
+    incomplete: "Some images could not be downloaded. Try again with a connection.",
   },
   data: {
     title: "Data",
