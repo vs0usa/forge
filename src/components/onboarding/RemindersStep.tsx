@@ -20,6 +20,7 @@ export function RemindersStep({
   const reminder = useStore((s) => s.settings.workoutReminder)
   const updateSettings = useStore((s) => s.updateSettings)
   const hasTrainingDays = Object.values(draft.week).some((p) => p?.kind === "workout")
+  const asksPermission = draft.supplements.length > 0 || (reminder.enabled && hasTrainingDays)
 
   return (
     <>
@@ -69,9 +70,11 @@ export function RemindersStep({
           })}
         </Row>
       </Field>
-      <T v="small" style={{ color: colors.faint }}>
-        {t.onboarding.permissionHint}
-      </T>
+      {asksPermission && (
+        <T v="small" style={{ color: colors.faint }}>
+          {t.onboarding.permissionHint}
+        </T>
+      )}
     </>
   )
 }
