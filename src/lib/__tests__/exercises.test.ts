@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { findExercise, LIBRARY, searchExercises } from "../exercises"
+import { exerciseLabel, findExercise, LIBRARY, searchExercises } from "../exercises"
 
-const names = (q: string) => searchExercises(LIBRARY, q, {}).map((e) => e.name.toLowerCase())
+const names = (q: string) =>
+  searchExercises(LIBRARY, q, { locale: "en" }).map((e) => e.name.toLowerCase())
+const fr = (q: string) =>
+  searchExercises(LIBRARY, q, { locale: "fr" }).map((e) => exerciseLabel(e, "fr").toLowerCase())
 
 describe("searchExercises", () => {
   it("understands French synonyms and ignores accents", () => {
-    const results = searchExercises(LIBRARY, "pecs haltères", {})
+    const results = searchExercises(LIBRARY, "pecs haltères", { locale: "fr" })
 
     expect(results.length).toBeGreaterThan(5)
 
@@ -21,8 +24,15 @@ describe("searchExercises", () => {
     expect(names("press").every((n) => n.includes("press"))).toBe(true)
   })
 
+  it("puts the names that match the query first", () => {
+    expect(fr("gainage")[0]).toBe("gainage")
+    expect(fr("squat")[0]).toMatch(/^squat/u)
+    expect(fr("squat")[0]).not.toMatch(/^jeté/u)
+    expect(names("bench press")[0]).toMatch(/^bench press/u)
+  })
+
   it("treats 'body only' as including exercises with no equipment", () => {
-    const results = searchExercises(LIBRARY, "", { equipment: "body only" })
+    const results = searchExercises(LIBRARY, "", { equipment: "body only", locale: "en" })
 
     expect(results.some((e) => e.equipment === "none")).toBe(true)
 

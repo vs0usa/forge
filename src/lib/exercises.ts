@@ -177,15 +177,38 @@ function haystack(e: Exercise): string {
 export function searchExercises(
   list: Exercise[],
   q: string,
-  filters: { muscle?: string | null; equipment?: string | null; category?: string | null },
+  filters: {
+    muscle?: string | null
+    equipment?: string | null
+    category?: string | null
+    locale: Locale
+  },
 ): Exercise[] {
   const tokens = fold(q).split(/\s+/u).filter(Boolean)
   const alternatives = tokens.map((t) =>
     [t].concat(SYNONYMS[t] ?? (t.endsWith("s") ? SYNONYMS[t.slice(0, -1)] : undefined) ?? []),
   )
   const { muscle, equipment, category } = filters
+  const query = tokens.join(" ")
+  const rank = (e: Exercise) => {
+    const name = fold(exerciseLabel(e, filters.locale))
+    const words = name.split(/[\s,()/-]+/u)
 
-  return list.filter((e) => {
+    if (name === query) {
+      return 0
+    }
+
+    if (name.startsWith(query)) {
+      return 1
+    }
+
+    if (tokens.every((t) => words.some((w) => w.startsWith(t)))) {
+      return 2
+    }
+
+    return tokens.every((t) => name.includes(t)) ? 3 : 4
+  }
+  const matches = list.filter((e) => {
     if (isNonEmpty(muscle) && !e.primary.includes(muscle)) {
       return false
     }
@@ -210,4 +233,14 @@ export function searchExercises(
 
     return alternatives.every((alts) => alts.some((t) => hay.includes(t)))
   })
+
+  if (tokens.length === 0) {
+    return matches
+  }
+
+  const ranks = new Map(matches.map((e) => [e, rank(e)]))
+
+  matches.sort((a, b) => (ranks.get(a) ?? 4) - (ranks.get(b) ?? 4))
+
+  return matches
 }

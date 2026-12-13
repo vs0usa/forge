@@ -69,7 +69,7 @@ export function ExerciseBrowser({
     const all = [...custom, ...libraryFor(locale)]
     const base = favOnly ? all.filter((e) => favorites.includes(e.id)) : all
 
-    return searchExercises(base, q, { muscle, equipment, category })
+    return searchExercises(base, q, { muscle, equipment, category, locale })
   }, [custom, locale, favorites, favOnly, q, muscle, equipment, category])
   const activeFilters = [equipment, category].filter(Boolean).length
   const resetAll = () => {

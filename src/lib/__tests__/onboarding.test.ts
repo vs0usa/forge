@@ -74,12 +74,14 @@ describe("exercise names", () => {
   })
 
   it("can be searched in French and English", () => {
-    const fr = searchExercises(LIBRARY, "soulevé de terre roumain", {}).map((e) => e.id)
-    const en = searchExercises(LIBRARY, "romanian deadlift", {}).map((e) => e.id)
+    const fr = searchExercises(LIBRARY, "soulevé de terre roumain", { locale: "fr" }).map(
+      (e) => e.id,
+    )
+    const en = searchExercises(LIBRARY, "romanian deadlift", { locale: "en" }).map((e) => e.id)
 
     expect(fr).toContain("Romanian_Deadlift")
     expect(en).toContain("Romanian_Deadlift")
-    expect(searchExercises(LIBRARY, "developpe couche", {}).length).toBeGreaterThan(3)
+    expect(searchExercises(LIBRARY, "developpe couche", { locale: "fr" }).length).toBeGreaterThan(3)
   })
 
   it("sort the library by name in each language", () => {
