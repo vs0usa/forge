@@ -9,7 +9,7 @@ export const editor = {
   days: "Days",
   daysHint:
     "One day = one workout. A dashed day is already taken: picking it replaces the old one.",
-  exercises: (minutes: number) => `Exercises · ~${minutes} min`,
+  exercises: (minutes: number) => (minutes === 0 ? "Exercises" : `Exercises · ~${minutes} min`),
   addExercises: "Add exercises",
   reps: "Reps",
   time: "Time",

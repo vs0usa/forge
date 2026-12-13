@@ -75,20 +75,22 @@ export function TodayWorkout({
           </Row>
         )}
       </Row>
-      <T v="small" style={{ marginTop: spacing.sm }}>
-        <T v="small" style={styles.b}>
-          {workout.exercises.length}
+      {workout.exercises.length > 0 && (
+        <T v="small" style={{ marginTop: spacing.sm }}>
+          <T v="small" style={styles.b}>
+            {workout.exercises.length}
+          </T>
+          {t.today.exercisesUnit(workout.exercises.length)}
+          <T v="small" style={styles.b}>
+            {totalSets}
+          </T>
+          {t.today.setsUnit(totalSets)}
+          <T v="small" style={styles.b}>
+            {t.today.estimate(estimateWorkoutMinutes(workout))}
+          </T>
+          {t.today.minutesUnit}
         </T>
-        {t.today.exercisesUnit(workout.exercises.length)}
-        <T v="small" style={styles.b}>
-          {totalSets}
-        </T>
-        {t.today.setsUnit(totalSets)}
-        <T v="small" style={styles.b}>
-          {t.today.estimate(estimateWorkoutMinutes(workout))}
-        </T>
-        {t.today.minutesUnit}
-      </T>
+      )}
       {workout.notes !== undefined && workout.notes !== "" ? (
         <T v="small" style={{ marginTop: 4 }}>
           {workout.notes}

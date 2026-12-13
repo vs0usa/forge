@@ -17,7 +17,7 @@ export const workouts = {
   create: "Create a workout",
   /** "5 exercises · 18 sets · ~55 min" */
   summary: (exercises: number, sets: number, minutes: number) =>
-    `${exercises === 1 ? "1 exercise" : `${exercises} exercises`} · ${sets === 1 ? "1 set" : `${sets} sets`} · ~${minutes} min`,
+    `${exercises === 1 ? "1 exercise" : `${exercises} exercises`} · ${sets === 1 ? "1 set" : `${sets} sets`}${minutes === 0 ? "" : ` · ~${minutes} min`}`,
   options: "Options",
   startNamed: (name: string) => `Start ${name}`,
   /** Name of a duplicated workout. */

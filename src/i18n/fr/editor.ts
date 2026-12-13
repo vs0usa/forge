@@ -9,7 +9,7 @@ export const editor: Messages["editor"] = {
   days: "Jours",
   daysHint:
     "Un jour = une séance. Un jour en pointillés est déjà pris : le choisir remplace l'ancien.",
-  exercises: (minutes) => `Exercices · ~${minutes} min`,
+  exercises: (minutes) => (minutes === 0 ? "Exercices" : `Exercices · ~${minutes} min`),
   addExercises: "Ajouter des exercices",
   reps: "Reps",
   time: "Temps",

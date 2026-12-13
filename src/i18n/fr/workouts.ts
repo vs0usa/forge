@@ -17,7 +17,7 @@ export const workouts: Messages["workouts"] = {
   emptyText: "Crée ta première séance et ajoute des exos depuis la librairie.",
   create: "Créer une séance",
   summary: (exercises, sets, minutes) =>
-    `${exercises} exo${exercises > 1 ? "s" : ""} · ${sets} série${sets > 1 ? "s" : ""} · ~${minutes} min`,
+    `${exercises} exo${exercises > 1 ? "s" : ""} · ${sets} série${sets > 1 ? "s" : ""}${minutes === 0 ? "" : ` · ~${minutes} min`}`,
   options: "Options",
   startNamed: (name) => `Démarrer ${name}`,
   copyName: (name) => `${name} (copie)`,

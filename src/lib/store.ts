@@ -83,7 +83,7 @@ export function estimateWorkoutMinutes(w: Workout): number {
     }
   }
 
-  return Math.max(1, Math.round(seconds / 60))
+  return seconds === 0 ? 0 : Math.max(1, Math.round(seconds / 60))
 }
 
 /** Best set and last performance for an exercise across history. */
