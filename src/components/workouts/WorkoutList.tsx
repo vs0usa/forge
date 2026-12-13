@@ -22,7 +22,7 @@ export function WorkoutList({
   onCreate: () => void
   onMenu: (workout: Workout) => void
   onStart: (workoutId: string) => void
-  onDelete: (workoutId: string) => void
+  onDelete: (workout: Workout) => void
 }) {
   const t = useT()
   const router = useRouter()
@@ -45,7 +45,7 @@ export function WorkoutList({
             <SwipeToDelete
               key={w.id}
               onDelete={() => {
-                onDelete(w.id)
+                onDelete(w)
               }}
             >
               <Pressable

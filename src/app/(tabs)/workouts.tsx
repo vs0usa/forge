@@ -74,7 +74,9 @@ function WorkoutsContent() {
           setMenu({ id: w.id, name: w.name })
         }}
         onStart={start}
-        onDelete={deleteWorkout}
+        onDelete={(w) => {
+          confirmDelete(w.id, w.name)
+        }}
       />
 
       <Button
