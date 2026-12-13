@@ -34,8 +34,12 @@ export function createWorkoutsSlice(set: SetStore, get: GetStore): WorkoutAction
 
   return {
     finishOnboarding: ({ schedule, supplements }) => {
+      // a workout left out of the week was built in an onboarding that was interrupted
+      const scheduled = new Set(Object.values(schedule))
+
       set((s) => ({
         schedule,
+        workouts: s.workouts.filter((w) => scheduled.has(w.id)),
         supplements: [...s.supplements, ...supplements],
         onboarded: true,
       }))
