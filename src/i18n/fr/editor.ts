@@ -1,14 +1,14 @@
 import type { Messages } from "../core"
 
 export const editor: Messages["editor"] = {
-  notFound: "Workout introuvable.",
-  defaultName: "Mon workout",
-  namePlaceholder: "Nom du workout",
+  notFound: "Séance introuvable.",
+  defaultName: "Ma séance",
+  namePlaceholder: "Nom de la séance",
   notesPlaceholder: "Notes (optionnel)",
   color: (c) => `Couleur ${c}`,
   days: "Jours",
   daysHint:
-    "Un jour = un workout. Un jour en pointillés est déjà pris : le choisir remplace l'ancien.",
+    "Un jour = une séance. Un jour en pointillés est déjà pris : le choisir remplace l'ancien.",
   exercises: (minutes) => `Exercices · ~${minutes} min`,
   addExercises: "Ajouter des exercices",
   reps: "Reps",

@@ -18,7 +18,7 @@ export const settings: Messages["settings"] = {
   workoutReminder: {
     title: "Rappel de séance",
     toggle: "Les jours d'entraînement",
-    toggleHint: "Notification avec le workout prévu",
+    toggleHint: "Notification avec la séance prévue",
     time: "Heure",
   },
   training: {
@@ -26,7 +26,7 @@ export const settings: Messages["settings"] = {
     unit: "Unité de charge",
     unitAlertTitle: (unit) => `Passer en ${unit} ?`,
     unitAlertText: (unit) =>
-      `Toutes les charges (workouts et historique) seront converties en ${unit}.`,
+      `Toutes les charges (séances et historique) seront converties en ${unit}.`,
     convert: "Convertir",
     defaultRest: "Repos par défaut",
     defaultRestHint: "nouveaux exos",
@@ -37,7 +37,7 @@ export const settings: Messages["settings"] = {
   },
   offline: {
     title: "Hors-ligne",
-    text: "Les animations des exos de tes workouts sont gardées en cache automatiquement. Tu peux aussi télécharger toute la librairie (~60 Mo).",
+    text: "Les animations des exos de tes séances sont gardées en cache automatiquement. Tu peux aussi télécharger toute la librairie (~60 Mo).",
     progress: (done, total) => `${done}/${total} images`,
     downloadAll: "Tout télécharger",
   },
@@ -48,7 +48,7 @@ export const settings: Messages["settings"] = {
     testSentText: "Elle arrive dans 3 secondes.",
     clearHistory: "Effacer l'historique",
     clearHistoryTitle: "Effacer tout l'historique ?",
-    clearHistoryText: "Les workouts et rappels sont conservés.",
+    clearHistoryText: "Les séances et rappels sont conservés.",
     clear: "Effacer",
     resetAll: "Tout réinitialiser",
     resetAllTitle: "Tout réinitialiser ?",

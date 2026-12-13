@@ -7,7 +7,7 @@ export const today: Messages["today"] = {
   restDay: "Repos",
   restDayText: "Rien de prévu aujourd'hui. Récupère, ou lance quand même une séance.",
   untitled: "Sans nom",
-  pickWorkout: "Choisir un workout",
+  pickWorkout: "Choisir une séance",
   schedule: "Planning",
 
   done: "Fait",

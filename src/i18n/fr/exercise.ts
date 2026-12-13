@@ -14,7 +14,7 @@ export const exercise: Messages["exercise"] = {
   bestDuration: "Record durée",
   lastTime: (date) => `Dernière fois · ${date}`,
   instructions: "Exécution",
-  addToWorkout: "Ajouter à un workout",
+  addToWorkout: "Ajouter à une séance",
   addTo: "Ajouter à…",
   untitledWorkout: "Sans nom",
   addedTitle: "Ajouté ✓",

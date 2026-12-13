@@ -2,7 +2,7 @@ import type { Messages } from "../core"
 
 export const session: Messages["session"] = {
   freeWorkout: "Séance libre",
-  unnamedWorkout: "Workout",
+  unnamedWorkout: "Séance",
   exercise: "Exercice",
   deletedExercise: "Exercice supprimé",
 
