@@ -102,6 +102,8 @@ export function ExerciseEditor({
           onPress={() => {
             setSets([...item.sets, { ...(item.sets.at(-1) ?? { reps: 10, weight: 0 }) }])
           }}
+          accessibilityRole="button"
+          accessibilityLabel={t.editor.addSet}
           style={({ pressed }) => [styles.addSet, pressed && { opacity: 0.5 }]}
         >
           <Ionicons name="add" size={16} color={colors.muted} />

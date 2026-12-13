@@ -56,6 +56,7 @@ export function Button({
           onPress={onPress}
           disabled={disabled}
           accessibilityRole="button"
+          accessibilityLabel={title}
           accessibilityState={{ disabled }}
           style={[styles.button, isSmall && styles.buttonSmall]}
         >
@@ -73,6 +74,7 @@ export function Button({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={title}
       style={({ pressed }) => [
         styles.button,
         isSmall && styles.buttonSmall,

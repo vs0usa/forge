@@ -66,6 +66,7 @@ export function SupplementReminders() {
           </View>
           <Toggle
             value={s.enabled}
+            label={s.name}
             onChange={(enabled) => {
               upsertSupplement({ ...s, enabled })
             }}

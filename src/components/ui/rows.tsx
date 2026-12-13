@@ -24,7 +24,7 @@ export function ToggleRow({
         <T>{title}</T>
         {subtitle !== undefined && subtitle !== "" ? <T v="small">{subtitle}</T> : null}
       </View>
-      <Toggle value={value} onChange={onChange} />
+      <Toggle value={value} onChange={onChange} label={title} />
     </Row>
   )
 }
@@ -47,6 +47,10 @@ export function LinkRow({
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={
+        subtitle !== undefined && subtitle !== "" ? `${title}, ${subtitle}` : title
+      }
       style={({ pressed }) => [styles.listRow, pressed && { opacity: 0.6 }]}
     >
       {icon ? (
