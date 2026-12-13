@@ -12,6 +12,7 @@ export type StepSource = "step" | "type"
 
 /** Beyond this, the digits stop growing with the system text size (the row has no room left). */
 const MAX_FONT_SCALE = 1.35
+const MONO_ADVANCE = 0.6
 
 /**
  * `parseFloat`, not `Number`: an empty field must parse to NaN (ignored), not 0, and "12." must keep
@@ -52,6 +53,12 @@ export function Stepper({
   // Larger system text (Dynamic Type / font size): widen the field with it so "135" never shows as "13".
   const { fontScale } = useWindowDimensions()
   const fieldWidth = width * Math.min(Math.max(fontScale, 1), MAX_FONT_SCALE)
+  // iOS does not re-measure the input when a step changes its length: size it from the text instead
+  const textWidth =
+    Math.max(text.length, 1) *
+    styles.stepInput.fontSize *
+    MONO_ADVANCE *
+    Math.min(fontScale, MAX_FONT_SCALE)
   const isInteger = integer === true
   const hasSuffix = suffix !== undefined && suffix !== ""
 
@@ -84,7 +91,7 @@ export function Stepper({
         }}
         style={btn}
       />
-      <View style={[styles.stepField, { width: fieldWidth }]}>
+      <View style={[styles.stepField, IOS ? { minWidth: fieldWidth } : { width: fieldWidth }]}>
         <TextInput
           value={text}
           onChangeText={(raw) => {
@@ -106,7 +113,10 @@ export function Stepper({
           maxFontSizeMultiplier={MAX_FONT_SCALE}
           style={
             IOS
-              ? [styles.stepInput, { flexGrow: 1, textAlign: hasSuffix ? "right" : "center" }]
+              ? [
+                  styles.stepInput,
+                  { flexGrow: 1, minWidth: textWidth, textAlign: hasSuffix ? "right" : "center" },
+                ]
               : styles.stepInput
           }
           placeholder="0"
