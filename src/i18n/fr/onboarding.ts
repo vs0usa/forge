@@ -25,7 +25,7 @@ export const onboarding: Messages["onboarding"] = {
   addExercises: "Ajouter des exercices",
   addMore: "En ajouter",
   noExercises: "Ajoute au moins un exercice.",
-  exerciseCount: (n) => (n === 1 ? "1 exercice" : `${n} exercices`),
+  exerciseCount: (n) => `${n} exercice${n > 1 ? "s" : ""}`,
   daysLeft: (n) => (n === 1 ? "Encore 1 jour à planifier" : `Encore ${n} jours à planifier`),
 
   remindersTitle: "Rappels",
